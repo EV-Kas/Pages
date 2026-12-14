@@ -1,0 +1,56 @@
+/* Общие стили всех страниц: заглушка, сцена, шаги, типовые анимации. */
+html,body{margin:0}
+body{background:#f4f5f7}
+#fallback{font-family:Roboto,Helvetica,Arial,sans-serif;padding:32px;max-width:560px;line-height:1.5}
+
+/* Сцена: один SVG, элементы включаются по шагам классом .on */
+#stage{display:block;width:100%;height:auto;max-height:calc(100vh - 230px);min-height:320px}
+#stage text{font-family:Roboto,"Helvetica Neue",Arial,sans-serif;fill:var(--ink)}
+#stage text.mute{fill:var(--mute)}
+#stage text.onc{fill:var(--oncore)}
+#stage text.err{fill:var(--strong)}
+#stage text.ok{fill:var(--fresh)}
+#stage .mono{font-family:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace}
+#stage [data-steps]{opacity:0;transition:opacity .6s ease}
+#stage [data-steps].on{opacity:1}
+#stage.notrans *{transition:none !important}
+#stage .late.on{transition-delay:1.2s}
+
+/* Типовые движения. Движение = поток, пульс = нагрузка или сбой. */
+#stage .flow{stroke-dasharray:6 8;animation:eng-march 1s linear infinite}
+@keyframes eng-march{to{stroke-dashoffset:-14}}
+#stage .pulse{animation:eng-pulse 1.4s ease-in-out infinite}
+@keyframes eng-pulse{0%,100%{stroke-opacity:.35}50%{stroke-opacity:1}}
+
+/* Код в карточке шага */
+.eng-code{margin:0 0 12px;padding:10px 12px;background:#f4f5f7;border:1px solid rgba(0,0,0,.12);border-radius:4px;
+  font-family:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px;line-height:1.55;overflow-x:auto;white-space:pre}
+.eng-inline{font-family:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;font-size:.88em;background:#f4f5f7;padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+
+@media (prefers-reduced-motion:reduce){
+  #stage .flow,#stage .pulse{animation:none !important}
+  #stage [data-steps]{transition-duration:.01s}
+}
+
+.eng-code-wide{font-size:13px;max-width:640px}
+
+/* Листинг с подсветкой выполняемых строк */
+.eng-trace{padding:6px 0;font-size:12px;line-height:1.5}
+.eng-trace .ln{display:block;padding-right:10px;border-left:3px solid transparent;min-height:1.55em}
+.eng-trace .ln i{display:inline-block;width:24px;margin-right:10px;text-align:right;font-style:normal;color:rgba(0,0,0,.38);user-select:none}
+.eng-trace.has .ln{color:rgba(0,0,0,.55)}
+.eng-trace .ln.gap{color:rgba(0,0,0,.38);min-height:0;line-height:1.1}
+.eng-trace.has .ln.on{color:rgba(0,0,0,.87);background:#e3f0fd;border-left-color:#1565c0;animation:eng-ln .6s ease}
+@keyframes eng-ln{from{background:#bbdefb}to{background:#e3f0fd}}
+.eng-var .MuiChip-label{font-family:"Roboto Mono",ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+@media (prefers-reduced-motion:reduce){.eng-trace .ln.on{animation:none}}
+
+/* Что изменилось на шаге: уже знакомые элементы на секунду приглушаются, новые остаются яркими */
+#stage.dimold [data-steps].on:not(.just){opacity:.38}
+@media (prefers-reduced-motion:reduce){#stage.dimold [data-steps].on:not(.just){opacity:1}}
+
+/* Дерево разделов открыто на нешироком экране: подписи кнопок шапки прячутся, остаются значки с подсказками */
+@media (max-width:1700px){
+  .eng-navopen .MuiToolbar-root .eng-opt{display:none}
+  .eng-navopen .MuiToolbar-root .MuiButton-startIcon{margin-right:0;margin-left:0}
+}

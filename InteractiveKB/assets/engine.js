@@ -1,0 +1,1184 @@
+/* Движок сайта «.NET по шагам», версия 5.
+   Точка входа: home.html в корне. Разделы, темы и страницы берутся из window.SITE (assets/pages.js).
+   Страница: <раздел>/<тема>/<slug>/index.html (одинаковая оболочка) + page.js рядом, который задаёт window.PAGE:
+     { slug, title, sub, size:[w,h], css, scene(s), onStep(stage,n), steps:[...] }
+   Сцена описывается помощником Scene (см. ниже), а не координатами стрелок вручную.
+   Без сборки: React 18 + MUI 5 через UMD, код через React.createElement. */
+(function () {
+  "use strict";
+  var PAGE = window.PAGE || null;
+  var SITE = window.SITE || { title: "", sub: "", sections: [], pages: [] };
+  /* Корень сайта вычисляется по адресу самого движка, поэтому глубина папки страницы не важна. */
+  var SELF = document.currentScript ? document.currentScript.src : "";
+  var ROOT = SELF ? SELF.replace(/assets\/engine\.js.*$/, "") : (PAGE ? "../../../" : "./");
+  var fb = document.getElementById("fallback");
+  function say(t) { if (fb) { fb.textContent = t; } }
+  function pageBySlug(slug) {
+    for (var i = 0; i < SITE.pages.length; i++) { if (SITE.pages[i].slug === slug) { return SITE.pages[i]; } }
+    return null;
+  }
+  function pageHref(p) { return ROOT + p.path + "/index.html"; }
+  var HOME = ROOT + "home.html";
+  function secOf(p) { for (var i = 0; i < SITE.sections.length; i++) { if (SITE.sections[i].id === p.sec) { return SITE.sections[i]; } } return null; }
+  function topicOf(p) { var s = secOf(p); if (!s) { return null; } for (var i = 0; i < s.topics.length; i++) { if (s.topics[i].id === p.topic) { return s.topics[i]; } } return null; }
+  function topicPages(secId, topicId) { return SITE.pages.filter(function (p) { return p.sec === secId && p.topic === topicId; }); }
+
+  /* ───────────── Scene: описание сцены без ручного счёта координат стрелок ─────────────
+     s.box(id, x, y, w, h, {kind, label, sub, labelAt, steps, cls, delay, rx, stroke, rectCls})
+     s.frame(id, x, y, w, h, {title, titleAt, ...})      контейнер с заголовком
+     s.text(x, y, "строка" | ["строки"], {size, bold, tone, anchor, steps, cls, mono, delay})
+     s.link(a, b, {tone, flow, dashed, steps, cls, aSide, bSide, aAt, bAt, pad, head})   a, b: id блока или [x, y]
+     s.group({steps, cls, delay}, function () { ... })   общий шаг для нескольких элементов
+     s.raw("<svg-разметка>")
+     kind: ink (обводка), core (главная сущность), line (второстепенное), soft (контейнер), ok (результат), err (сбой)
+     tone: mute, onc, err, ok */
+  function Scene(w, h, label) {
+    var out = [[]], boxes = {};
+    var KIND = {
+      ink: { fill: "var(--sheet)", stroke: "var(--ink)", sw: 1.8 },
+      core: { fill: "var(--core)", stroke: "none", sw: 0, tone: "onc" },
+      line: { fill: "var(--sheet)", stroke: "var(--line)", sw: 1.4 },
+      soft: { fill: "var(--line)", fo: 0.07, stroke: "var(--line)", sw: 1 },
+      ok: { fill: "var(--fresh)", fo: 0.06, stroke: "var(--fresh)", sw: 1.6, dash: "6 4" },
+      err: { fill: "var(--sheet)", stroke: "var(--strong)", sw: 1.8 }
+    };
+    var TONE = { ink: "var(--ink)", err: "var(--strong)", ok: "var(--fresh)", line: "var(--line)", core: "var(--core)" };
+    function push(str) { out[out.length - 1].push(str); }
+    function esc(t) { return String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+    function common(o) {
+      var a = "";
+      if (o.id) { a += ' id="' + o.id + '"'; }
+      if (o.steps) { a += ' data-steps="' + o.steps + '"'; }
+      if (o.cls) { a += ' class="' + o.cls + '"'; }
+      if (o.delay) { a += ' style="transition-delay:' + o.delay + 's"'; }
+      return a;
+    }
+    var api = {};
+    api.raw = function (str) { push(str); return api; };
+    api.group = function (o, fn) {
+      out.push([]);
+      fn();
+      var inner = out.pop().join("");
+      push("<g" + common(o || {}) + ">" + inner + "</g>");
+      return api;
+    };
+    api.text = function (x, y, t, o) {
+      o = o || {};
+      var lines = Array.isArray(t) ? t : [t];
+      var cls = [o.tone || "", o.mono ? "mono" : "", o.cls || ""].join(" ").trim();
+      var lh = o.lh || 18;
+      lines.forEach(function (line, i) {
+        push('<text x="' + x + '" y="' + (y + i * lh) + '" font-size="' + (o.size || 14) + '"' +
+          (o.bold ? ' font-weight="700"' : (o.medium ? ' font-weight="500"' : "")) +
+          (o.anchor ? ' text-anchor="' + o.anchor + '"' : "") +
+          (cls ? ' class="' + cls + '"' : "") +
+          (o.id && i === 0 ? ' id="' + o.id + '"' : "") +
+          (o.steps ? ' data-steps="' + o.steps + '"' : "") +
+          (o.delay ? ' style="transition-delay:' + o.delay + 's"' : "") +
+          ">" + esc(line) + "</text>");
+      });
+      return api;
+    };
+    api.box = function (id, x, y, bw, bh, o) {
+      o = o || {};
+      var k = KIND[o.kind || "ink"];
+      if (id) { boxes[id] = { x: x, y: y, w: bw, h: bh }; }
+      var rect = '<rect' + (o.rectId ? ' id="' + o.rectId + '"' : "") + (o.rectCls ? ' class="' + o.rectCls + '"' : "") +
+        ' x="' + x + '" y="' + y + '" width="' + bw + '" height="' + bh + '" rx="' + (o.rx === undefined ? 8 : o.rx) + '"' +
+        ' fill="' + k.fill + '"' + (k.fo ? ' fill-opacity="' + k.fo + '"' : "") +
+        ' stroke="' + (o.stroke ? TONE[o.stroke] : k.stroke) + '" stroke-width="' + (o.sw || (o.stroke ? 2.6 : k.sw)) + '"' +
+        (k.dash ? ' stroke-dasharray="' + k.dash + '"' : "") + "/>";
+      api.group({ steps: o.steps, cls: o.cls, delay: o.delay }, function () {
+        push(rect);
+        var cx = x + bw / 2, tone = k.tone || "";
+        if (o.title) {
+          if (o.titleAt === "left") { api.text(x + 16, y + 26, o.title, { size: 15, bold: true }); }
+          else { api.text(cx, y + 24, o.title, { size: 15, bold: true, anchor: "middle" }); }
+        }
+        if (o.label) {
+          var size = o.size || 15;
+          var ly = o.labelAt === "top" ? y + 21 : (o.sub ? y + bh / 2 - 3 : y + bh / 2 + size * 0.35);
+          api.text(cx, ly, o.label, { size: size, bold: o.bold !== false, anchor: "middle", tone: tone });
+          if (o.sub) { api.text(cx, ly + 18, o.sub, { size: 14, anchor: "middle", tone: tone || "mute" }); }
+        }
+      });
+      return api;
+    };
+    api.frame = function (id, x, y, bw, bh, o) {
+      o = o || {};
+      if (!o.kind) { o.kind = "soft"; }
+      return api.box(id, x, y, bw, bh, o);
+    };
+    function anchor(a, other, side, at, pad) {
+      if (Array.isArray(a)) { return a; }
+      var r = boxes[a];
+      if (!r) { throw new Error("Scene.link: нет блока " + a); }
+      var oc = Array.isArray(other) ? other : [boxes[other].x + boxes[other].w / 2, boxes[other].y + boxes[other].h / 2];
+      var cx = r.x + r.w / 2, cy = r.y + r.h / 2;
+      if (!side) {
+        side = Math.abs(oc[1] - cy) >= Math.abs(oc[0] - cx) ? (oc[1] < cy ? "top" : "bottom") : (oc[0] < cx ? "left" : "right");
+      }
+      if (at === undefined) { at = 0.5; }
+      if (side === "top") { return [r.x + r.w * at, r.y - pad]; }
+      if (side === "bottom") { return [r.x + r.w * at, r.y + r.h + pad]; }
+      if (side === "left") { return [r.x - pad, r.y + r.h * at]; }
+      return [r.x + r.w + pad, r.y + r.h * at];
+    }
+    api.link = function (a, b, o) {
+      o = o || {};
+      var tone = o.tone || "ink", pad = o.pad === undefined ? 3 : o.pad;
+      var p = anchor(a, b, o.aSide, o.aAt, pad), q = anchor(b, a, o.bSide, o.bAt, pad);
+      var cls = [o.flow ? "flow" : "", o.cls || ""].join(" ").trim();
+      push('<path d="M' + p[0].toFixed(1) + " " + p[1].toFixed(1) + "L" + q[0].toFixed(1) + " " + q[1].toFixed(1) + '" fill="none" stroke="' + TONE[tone] +
+        '" stroke-width="' + (o.sw || (tone === "ink" ? 1.6 : 2)) + '"' +
+        (o.dashed ? ' stroke-dasharray="5 5"' : "") +
+        (o.head === false ? "" : ' marker-end="url(#m-' + tone + ')"') +
+        (cls ? ' class="' + cls + '"' : "") +
+        (o.steps ? ' data-steps="' + o.steps + '"' : "") + "/>");
+      return api;
+    };
+    api.done = function () {
+      var defs = Object.keys(TONE).map(function (t) {
+        return '<marker id="m-' + t + '" viewBox="0 0 10 10" refX="9" refY="5" markerUnits="userSpaceOnUse" markerWidth="9" markerHeight="9" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="' + TONE[t] + '"/></marker>';
+      }).join("");
+      return '<svg id="stage" viewBox="0 0 ' + w + " " + h + '" role="img" aria-label="' + esc(label || "") + '" data-step="1"><defs>' + defs + "</defs>" + out[0].join("") + "</svg>";
+    };
+    return api;
+  }
+  window.Scene = Scene;
+
+  /* ───────────── Библиотеки: основной источник и запасной ───────────── */
+  var LIBS = [
+    ["React", ["https://unpkg.com/react@18.3.1/umd/react.production.min.js",
+               "https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"]],
+    ["ReactDOM", ["https://unpkg.com/react-dom@18.3.1/umd/react-dom.production.min.js",
+                  "https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"]],
+    ["MaterialUI", ["https://unpkg.com/@mui/material@5.15.20/umd/material-ui.production.min.js",
+                    "https://cdn.jsdelivr.net/npm/@mui/material@5.15.20/umd/material-ui.production.min.js"]]
+  ];
+  function loadLib(i) {
+    if (i >= LIBS.length) { start(); return; }
+    var name = LIBS[i][0], urls = LIBS[i][1].slice();
+    (function next() {
+      if (window[name]) { loadLib(i + 1); return; }
+      var url = urls.shift();
+      if (!url) { say("Не получилось загрузить библиотеку Material UI. Проверь интернет и обнови страницу."); return; }
+      var s = document.createElement("script");
+      s.src = url;
+      s.onload = next;
+      s.onerror = next;
+      document.head.appendChild(s);
+    })();
+  }
+  say("Загружаю библиотеку Material UI…");
+  loadLib(0);
+
+  function start() {
+    var e = React.createElement;
+    var M = MaterialUI;
+
+    var theme = M.createTheme({
+      palette: { mode: "light", primary: { main: "#1565c0" }, background: { default: "#f4f5f7", paper: "#ffffff" } }
+    });
+    var pal = theme.palette;
+    /* Палитра сцены: primary = главная сущность, error = сбой, success = результат, серые = фон. */
+    var VARS = {
+      "--ink": pal.text.primary, "--mute": pal.text.secondary, "--line": "#546e7a",
+      "--core": pal.primary.main, "--oncore": pal.primary.contrastText,
+      "--strong": pal.error.main, "--fresh": pal.success.main, "--sheet": pal.background.paper
+    };
+
+    var PATHS = {
+      back: "M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z",
+      fwd: "M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z",
+      play: "M8 5v14l11-7z",
+      pause: "M6 19h4V5H6v14zm8-14v14h4V5h-4z",
+      replay: "M12 5V1L7 6l5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6H4c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z",
+      expand: "M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6z",
+      menu: "M3 18h18v-2H3v2zm0-5h18v-2H3v2zm0-7v2h18V6H3z",
+      search: "M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z",
+      mic: "M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z",
+      chevL: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z",
+      chevR: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"
+    };
+    function icon(name, size) { return e(M.SvgIcon, { fontSize: size || "medium" }, e("path", { d: PATHS[name] })); }
+
+    function TopBar(props) {
+      return e(M.AppBar, { position: "static", color: "default", elevation: 0, sx: { borderBottom: 1, borderColor: "divider", bgcolor: "background.paper" } },
+        e(M.Toolbar, { variant: "dense", sx: { gap: 1 } }, props.children));
+    }
+
+    /* Ссылка на другую страницу сайта. Готовая страница кликабельна, страница из плана показана как текст с пометкой. */
+    function PageLink(props) {
+      var p = pageBySlug(props.slug);
+      var label = props.text || (p ? p.title : props.slug);
+      if (p && p.ready) { return e(M.Link, { href: pageHref(p), underline: "always" }, label); }
+      return e(M.Tooltip, { title: p ? "Страница «" + p.title + "» пока в плане" : "Страницы пока нет" },
+        e("span", { style: { borderBottom: "1px dotted currentColor", cursor: "help" } }, label));
+    }
+    /* Текст карточки: [[slug]] или [[slug|текст]] — ссылка на страницу, `код` — идентификатор. */
+    function rich(t) {
+      var parts = String(t).split(/(\[\[[^\]]+\]\]|`[^`]+`)/);
+      return parts.map(function (part, i) {
+        if (part.slice(0, 2) === "[[") {
+          var body = part.slice(2, -2).split("|");
+          return e(PageLink, { key: i, slug: body[0].trim(), text: body[1] });
+        }
+        if (part.charAt(0) === "`" && part.length > 2) {
+          return e("code", { key: i, className: "eng-inline" }, part.slice(1, -1));
+        }
+        return part;
+      });
+    }
+    /* Прогресс: отметки «пройдено» и «повторить» хранятся только в этом браузере (localStorage), на сервер ничего не уходит. */
+    var PKEY = "dotnet-progress";
+    function loadProgress() { try { return JSON.parse(localStorage.getItem(PKEY) || "{}") || {}; } catch (err) { return {}; } }
+    function saveMark(slug, mark) {
+      var all = loadProgress();
+      if (mark) { all[slug] = mark; } else { delete all[slug]; }
+      try { localStorage.setItem(PKEY, JSON.stringify(all)); } catch (err) {}
+      try { window.dispatchEvent(new Event("dotnet-marks")); } catch (err) {}
+      return all;
+    }
+    function Marks() {
+      var s = React.useState(function () { return loadProgress()[PAGE.slug] || ""; }), mark = s[0], setMark = s[1];
+      function set(m) { var v = mark === m ? "" : m; saveMark(PAGE.slug, v); setMark(v); }
+      return e(M.Tooltip, { title: "Отметка страницы. Хранится только в этом браузере; отметки видны в дереве слева, на главной есть вкладка «Повторить»." },
+        e(M.Stack, { direction: "row", sx: { gap: 0.5, flexShrink: 0, display: { xs: "none", md: "flex" } } },
+          e(M.Chip, { label: "Пройдено", size: "small", clickable: true, color: mark === "done" ? "success" : "default", variant: mark === "done" ? "filled" : "outlined", onClick: function () { set("done"); } }),
+          e(M.Chip, { label: "Повторить", size: "small", clickable: true, color: mark === "again" ? "primary" : "default", variant: mark === "again" ? "filled" : "outlined", onClick: function () { set("again"); } })));
+    }
+    /* Строка источника: [[ссылки]] на страницы сайта и номера разборов и статей — ссылками на корпус «Разборы вопросов .NET».
+       Корпус — закрытый артефакт владельца: ссылка открывается только у него. */
+    function srcRich(text) {
+      var C = SITE.corpus, out = [];
+      rich(text).forEach(function (part, i) {
+        if (typeof part !== "string" || !C) { out.push(part); return; }
+        part.split(/(\d+\.\d+(?:\.\d+)?)/).forEach(function (x, j) {
+          if (C.ids[x]) { out.push(e(M.Link, { key: i + ":" + j, href: C.url + "#" + C.ids[x], target: "_blank", rel: "noopener", color: "inherit", title: "Открыть в «Разборах вопросов .NET»" }, x)); }
+          else { out.push(x); }
+        });
+      });
+      return out;
+    }
+    function PageChip(props) {
+      var p = pageBySlug(props.slug);
+      if (!p) { return null; }
+      if (p.ready) {
+        return e(M.Chip, { label: p.title, size: "small", variant: "outlined", color: "primary", component: "a", href: pageHref(p), clickable: true });
+      }
+      return e(M.Tooltip, { title: "Пока в плане" }, e(M.Chip, { label: p.title, size: "small", variant: "outlined", sx: { borderStyle: "dashed" } }));
+    }
+
+    /* ───────────── Каркас: шапка, дерево разделов слева, поиск ───────────── */
+    function stepsWord(n) {
+      var a = n % 10, b = n % 100;
+      if (a === 1 && b !== 11) { return n + " шаг"; }
+      if (a >= 2 && a <= 4 && (b < 12 || b > 14)) { return n + " шага"; }
+      return n + " шагов";
+    }
+    function kindLabel(p) {
+      if (p.kind === "cards") { return "карточки"; }
+      if (p.kind === "sheet") { return "шпаргалка"; }
+      if (p.kind === "code") { return "разбор с кодом"; }
+      return p.ready && p.steps ? stepsWord(p.steps) : "схема";
+    }
+    function useMarks() {
+      var s = React.useState(loadProgress), marks = s[0], setMarks = s[1];
+      React.useEffect(function () {
+        function on() { setMarks(loadProgress()); }
+        window.addEventListener("dotnet-marks", on);
+        return function () { window.removeEventListener("dotnet-marks", on); };
+      }, []);
+      return marks;
+    }
+    function doneIn(list, marks) { return list.filter(function (p) { return marks[p.slug] === "done"; }).length; }
+    function Dot(props) {
+      if (!props.mark) { return null; }
+      return e(M.Tooltip, { title: props.mark === "done" ? "Пройдено" : "Повторить" },
+        e(M.Box, { component: "span", sx: { width: 8, height: 8, borderRadius: "50%", flexShrink: 0, ml: 1,
+          bgcolor: props.mark === "done" ? "success.main" : "primary.main" } }));
+    }
+    /* Дерево: раздел → тема → страница. Раскрыта ветка текущей страницы, остальное сворачивается по клику. */
+    function Nav() {
+      var marks = useMarks();
+      var s = React.useState(function () {
+        var o = {};
+        if (ME) { o[ME.sec] = true; o[ME.sec + "/" + ME.topic] = true; }
+        else { var h = decodeURIComponent(location.hash.slice(1)); if (h) { o[h.split("/")[0]] = true; o[h] = true; } }
+        return o;
+      }), open = s[0], setOpen = s[1];
+      var here = React.useRef(null);
+      React.useEffect(function () { if (here.current && here.current.scrollIntoView) { here.current.scrollIntoView({ block: "center" }); } }, []);
+      function flip(k) { setOpen(function (o) { var n = {}, x; for (x in o) { n[x] = o[x]; } n[k] = !o[k]; return n; }); }
+      function head(k, label, list, level) {
+        return e(M.ListItemButton, { key: k, onClick: function () { flip(k); }, "aria-expanded": !!open[k], sx: { pl: level ? 3.5 : 1.5, pr: 1.5, py: level ? 0.5 : 0.75 } },
+          e(M.SvgIcon, { fontSize: "small", sx: { mr: 0.5, color: "text.secondary", transition: "transform .2s", transform: open[k] ? "rotate(90deg)" : "none" } }, e("path", { d: PATHS.chevR })),
+          e(M.ListItemText, { primary: label, primaryTypographyProps: { variant: "body2", fontWeight: level ? 400 : 500 }, sx: { my: 0 } }),
+          e(M.Typography, { variant: "caption", color: "text.secondary", sx: { flexShrink: 0, ml: 1 } }, doneIn(list, marks) + "/" + list.length));
+      }
+      return e(M.Box, { component: "nav", id: "eng-nav", "aria-label": "Разделы сайта",
+          sx: { width: 304, flexShrink: 0, borderRight: 1, borderColor: "divider", bgcolor: "background.paper", position: "sticky", top: 0, alignSelf: "flex-start", height: "100vh", overflowY: "auto" } },
+        e(M.List, { dense: true, disablePadding: true, sx: { py: 1 } },
+          e(M.ListItemButton, { component: "a", href: HOME, selected: !PAGE, sx: { pl: 2, py: 0.75 } },
+            e(M.ListItemText, { primary: "Все разделы", primaryTypographyProps: { variant: "body2", fontWeight: 500 }, sx: { my: 0 } })),
+          e(M.Divider, { sx: { my: 0.5 } }),
+          SITE.sections.map(function (sec) {
+            var all = SITE.pages.filter(function (p) { return p.sec === sec.id; });
+            return e(React.Fragment, { key: sec.id },
+              head(sec.id, sec.name, all, 0),
+              e(M.Collapse, { in: !!open[sec.id], unmountOnExit: true },
+                sec.topics.map(function (tp) {
+                  var k = sec.id + "/" + tp.id, list = topicPages(sec.id, tp.id);
+                  return e(React.Fragment, { key: k },
+                    head(k, tp.name, list, 1),
+                    e(M.Collapse, { in: !!open[k], unmountOnExit: true },
+                      list.map(function (p) {
+                        var cur = !!PAGE && p.slug === PAGE.slug;
+                        return e(M.ListItemButton, { key: p.slug, component: "a", href: pageHref(p), selected: cur, ref: cur ? here : null,
+                            "aria-current": cur ? "page" : undefined, sx: { pl: 7, pr: 1.5, py: 0.375 } },
+                          e(M.ListItemText, { primary: p.title, primaryTypographyProps: { variant: "body2", color: cur ? "primary" : "text.primary", fontWeight: cur ? 500 : 400 }, sx: { my: 0 } }),
+                          e(Dot, { mark: marks[p.slug] }));
+                      })));
+                })));
+          })));
+    }
+    /* ───────────── Поиск похожих тем ─────────────
+       Не точное совпадение, а похожесть: слова приводятся к основе, сравниваются по началу слова и по парам букв
+       (опечатки, другое окончание), русская запись английского термина переводится в латиницу («докер» → docker).
+       Страница набирает очки за каждое слово запроса; редкое слово весит больше; слово в названии — больше, чем в описании. */
+    var STOP = {}, ALIAS = {
+      "асинк": "async", "эвейт": "await", "авейт": "await", "джит": "jit", "гц": "gc", "линк": "linq", "шарп": "c#", "сишарп": "c#", "дотнет": "net",
+      "энтити": "ef", "йилд": "yield", "елд": "yield", "тред": "thread", "кэш": "cache", "кеш": "cache", "дженерик": "generic", "таск": "task",
+      "апи": "api", "скл": "sql", "сиквел": "sql", "эскюэль": "sql", "джойн": "join", "хип": "heap", "стэк": "stack", "мьютекс": "mutex", "ооп": "oop",
+      "солид": "solid", "рест": "rest", "хэш": "hash", "хеш": "hash", "жвт": "jwt", "грпс": "grpc", "корс": "cors", "тлс": "tls", "ди": "di",
+      "боксинг": "boxing", "упаковк": "boxing", "сборщик": "gc", "мусор": "gc", "внедрен": "di", "зависимост": "di",
+      "тормоз": "медлен", "лагает": "медлен", "долго": "медлен", "падает": "исключен", "упал": "исключен", "течет": "утечк", "утекает": "утечк",
+      "завис": "deadlock", "виснет": "deadlock", "рейс": "race", "кондишн": "гонк", "кешир": "cache", "ретра": "retry", "повторн": "retry",
+      "очеред": "queue", "брокер": "kafka", "контейнер": "docker", "авторизац": "jwt", "логин": "jwt", "структур": "struct", "класс": "class"
+    };
+    "и в во на с со по для не чем от к ко у о об из за до при а но или же ли бы то это этот эта что такое как какой какая какие где когда почему зачем мне меня покажи показать найди найти открой открыть расскажи рассказать объясни про тема тему темы страница страницу работает работают устроен устроена нужно нужен хочу можно итог отличается отличаются отличие разница между приложение приложении бывает такой the a an of to in is how what".split(" ").forEach(function (w) { STOP[w] = 1; });
+    (function () { var k, n = {}; for (k in ALIAS) { n[k.replace(/э/g, "е")] = ALIAS[k]; } ALIAS = n; })();
+    var TR = { "а": "a", "б": "b", "в": "v", "г": "g", "д": "d", "е": "e", "ж": "zh", "з": "z", "и": "i", "й": "y", "к": "k", "л": "l", "м": "m", "н": "n", "о": "o", "п": "p", "р": "r", "с": "s", "т": "t", "у": "u", "ф": "f", "х": "h", "ц": "c", "ч": "ch", "ш": "sh", "щ": "sch", "ы": "y", "э": "e", "ю": "yu", "я": "ya", "ь": "", "ъ": "" };
+    var ENDS = ["иями", "ями", "ами", "ией", "ием", "иях", "ого", "его", "ому", "ему", "ыми", "ими", "ния", "ние", "ий", "ый", "ой", "ая", "яя", "ое", "ее", "ые", "ие", "ов", "ев", "ей", "ам", "ям", "ах", "ях", "ом", "ем", "ую", "юю", "ия", "ья", "а", "я", "ы", "и", "у", "ю", "е", "о", "ь"];
+    function sNorm(s) { return String(s).toLowerCase().replace(/ё/g, "е").replace(/э/g, "е").replace(/[^a-zа-я0-9#+]+/g, " ").trim(); }
+    function sStem(w) {
+      if (/[а-я]/.test(w)) {
+        for (var i = 0; i < ENDS.length; i++) {
+          var en = ENDS[i];
+          if (w.length - en.length >= 3 && w.slice(-en.length) === en) { return w.slice(0, -en.length); }
+        }
+        return w;
+      }
+      return w.length > 5 ? w.replace(/(ing|ed|es|s)$/, "") : (w.length > 3 ? w.replace(/s$/, "") : w);
+    }
+    function sLatin(w) {
+      var s = w.replace(/кс/g, "x").replace(/дж/g, "j"), out = "";
+      for (var i = 0; i < s.length; i++) { out += TR[s.charAt(i)] !== undefined ? TR[s.charAt(i)] : s.charAt(i); }
+      return out;
+    }
+    /* Костяк латинского слова: согласные без удвоений (deadlock и «дедлок» → ddlk). Ловит русскую запись английского термина. */
+    function sBones(w) {
+      if (!/^[a-z]+$/.test(w)) { return ""; }
+      var s = w.replace(/ck/g, "k").replace(/x/g, "ks").replace(/w/g, "v").replace(/c/g, "k").replace(/ph/g, "f").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+      return s.length >= 3 ? s : "";
+    }
+    function sAlias(raw, w) {
+      if (ALIAS[raw] || ALIAS[w]) { return ALIAS[raw] || ALIAS[w]; }
+      for (var k in ALIAS) { if (k.length >= 4 && raw.indexOf(k) === 0) { return ALIAS[k]; } }
+      return "";
+    }
+    function sGrams(w) { var g = {}, n = 0; for (var i = 0; i < w.length - 1; i++) { var k = w.substr(i, 2); if (!g[k]) { g[k] = 1; n++; } } return { g: g, n: n }; }
+    function sDice(a, b) { var c = 0, k; for (k in a.g) { if (b.g[k]) { c++; } } return a.n + b.n ? 2 * c / (a.n + b.n) : 0; }
+    var IDX = null;
+    function buildIndex() {
+      var vocab = {};
+      function add(text, doc, weight) {
+        sNorm(text).split(" ").forEach(function (raw) {
+          if (!raw || STOP[raw]) { return; }
+          var w = sStem(raw), v = vocab[w] || (vocab[w] = { w: w, gr: sGrams(w), bn: sBones(w), docs: {} });
+          if (!(v.docs[doc] >= weight)) { v.docs[doc] = weight; }
+        });
+      }
+      SITE.pages.forEach(function (p, i) {
+        var sec = secOf(p), tp = topicOf(p);
+        add(p.title, i, 3); add(p.slug.replace(/-/g, " "), i, 2.5); add(p.about, i, 1.6); add(p.kw || "", i, 1.3);
+        add((tp ? tp.name : "") + " " + (sec ? sec.name : ""), i, 0.8);
+      });
+      var list = []; for (var k in vocab) { list.push(vocab[k]); }
+      return list;
+    }
+    function findPages(q) {
+      if (!IDX) { IDX = buildIndex(); }
+      var N = SITE.pages.length, score = [], hits = [], terms = [], i;
+      for (i = 0; i < N; i++) { score.push(0); hits.push(0); }
+      sNorm(q).split(" ").forEach(function (raw) {
+        if (!raw || STOP[raw]) { return; }
+        var w = sStem(raw), forms = [w];
+        var al = sAlias(raw, w); if (al) { forms.push(sStem(sNorm(al))); }
+        if (/[а-я]/.test(raw)) { var lat = sLatin(raw); if (lat.length >= 3) { forms.push(lat); } }
+        terms.push(forms);
+      });
+      if (!terms.length) { return []; }
+      terms.forEach(function (forms) {
+        var best = {}, n = 0, d;
+        forms.forEach(function (f, fi) {
+          var fg = sGrams(f), fb = sBones(f), penalty = fi === 0 ? 1 : 0.95;
+          IDX.forEach(function (v) {
+            var m = 0;
+            if (v.w === f) { m = 1; }
+            else if (f.length >= 3 && v.w.length >= 3) {
+              if (v.w.indexOf(f) === 0 || f.indexOf(v.w) === 0) { m = 0.6 + 0.3 * Math.min(f.length, v.w.length) / Math.max(f.length, v.w.length); }
+              else if (fb && fb === v.bn) { m = 0.85; }
+              else if (f.length >= 4 && v.w.length >= 4) { var dc = sDice(fg, v.gr); if (dc >= 0.58) { m = dc * 0.75; } }
+            }
+            if (!m) { return; }
+            for (d in v.docs) { var val = m * penalty * v.docs[d]; if (!(best[d] >= val)) { best[d] = val; } }
+          });
+        });
+        for (d in best) { n++; }
+        var idf = 1 + Math.log(N / (1 + n)) / 2;
+        for (d in best) { score[d] += best[d] * Math.max(0.4, idf); hits[d]++; }
+      });
+      var out = [];
+      for (i = 0; i < N; i++) { if (score[i] > 0) { out.push({ p: SITE.pages[i], score: score[i] * (0.5 + 0.5 * hits[i] / terms.length) }); } }
+      out.sort(function (a, b) { return b.score - a.score; });
+      var top = out.length ? out[0].score : 0;
+      return out.filter(function (r) { return r.score >= top * 0.35 && r.score >= 0.9; }).slice(0, 8);
+    }
+    /* Голосовой ввод: распознавание речи самого браузера (Web Speech API). Кнопка есть только там, где браузер это умеет. */
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    /* Поле поиска со списком похожих тем. Одно и то же на главной (встроено в страницу) и в окне поиска на странице-схеме.
+       props: voice — сразу слушать микрофон; inline — список под полем в рамке; id — id поля ввода. */
+    function SearchBox(props) {
+      var s1 = React.useState(""), q = s1[0], setQ = s1[1];
+      var s2 = React.useState(0), sel = s2[0], setSel = s2[1];
+      var s3 = React.useState(false), hearing = s3[0], setHearing = s3[1];
+      var s4 = React.useState(""), note = s4[0], setNote = s4[1];
+      var rec = React.useRef(null), input = React.useRef(null), live = React.useRef(false);
+      function stop() { if (rec.current) { try { rec.current.stop(); } catch (err) {} } }
+      function listen() {
+        if (input.current) { input.current.focus(); }
+        if (!SR) { setNote("Этот браузер не умеет распознавать речь. Голосовой поиск работает в Chrome и Safari."); return; }
+        if (live.current) { stop(); return; }
+        var r = new SR();
+        r.lang = "ru-RU"; r.interimResults = true; r.maxAlternatives = 1;
+        r.onresult = function (ev) {
+          var s = "";
+          for (var i = 0; i < ev.results.length; i++) { s += ev.results[i][0].transcript + " "; }
+          setQ(s.replace(/[.,!?;:«»"]+/g, " ").replace(/\s+/g, " ").trim()); setSel(0);
+        };
+        r.onerror = function (ev) {
+          setNote(ev.error === "not-allowed" || ev.error === "service-not-allowed" ? "Браузер не дал доступ к микрофону. Разреши его для этой страницы."
+            : ev.error === "no-speech" ? "Ничего не услышал. Нажми на микрофон и скажи, что ищешь."
+            : ev.error === "aborted" ? "" : "Голосовой ввод не сработал (" + ev.error + "). Набери запрос с клавиатуры.");
+        };
+        r.onend = function () { live.current = false; setHearing(false); if (input.current) { input.current.focus(); } };
+        rec.current = r; setNote(""); setQ(""); live.current = true; setHearing(true);
+        try { r.start(); } catch (err) { live.current = false; setHearing(false); setNote("Голосовой ввод не запустился. Набери запрос с клавиатуры."); }
+      }
+      React.useEffect(function () {
+        /* Поле готово к вводу сразу, без щелчка по нему; с voice сразу включается микрофон. */
+        var t = setTimeout(function () { if (input.current) { input.current.focus(); } if (props.voice) { listen(); } }, 60);
+        function onVoice() { listen(); }
+        window.addEventListener("dotnet-voice", onVoice);
+        return function () { clearTimeout(t); stop(); window.removeEventListener("dotnet-voice", onVoice); };
+      }, []);
+      var found = q.trim() ? findPages(q) : [];
+      var top = found.length ? found[0].score : 1;
+      function onKey(ev) {
+        if (ev.key === "ArrowDown") { ev.preventDefault(); setSel(Math.min(found.length - 1, sel + 1)); }
+        else if (ev.key === "ArrowUp") { ev.preventDefault(); setSel(Math.max(0, sel - 1)); }
+        else if (ev.key === "Enter" && found[sel]) { location.href = pageHref(found[sel].p); }
+        else if (ev.key === "Escape" && props.inline && q) { ev.preventDefault(); setQ(""); }
+      }
+      var list = found.length ? e(M.List, { dense: true, disablePadding: true, className: "eng-found" }, found.map(function (r, i) {
+        var sec = secOf(r.p), tp = topicOf(r.p);
+        return e(M.ListItemButton, { key: r.p.slug, component: "a", href: pageHref(r.p), selected: i === sel, divider: i < found.length - 1, sx: { gap: 1.5 } },
+          e(M.ListItemText, { primary: r.p.title, secondary: (sec ? sec.name : "") + " › " + (tp ? tp.name : ""), sx: { minWidth: 0 },
+            primaryTypographyProps: { noWrap: true }, secondaryTypographyProps: { noWrap: true } }),
+          e(M.Tooltip, { title: "Насколько тема похожа на запрос" },
+            e(M.LinearProgress, { variant: "determinate", value: Math.round(r.score / top * 100), sx: { width: 56, flexShrink: 0, height: 4, borderRadius: 2, bgcolor: "action.hover" } })));
+      })) : null;
+      var status = hearing ? e(M.Typography, { variant: "body2", color: "error", sx: { mt: 1 } }, "Слушаю… скажи своими словами, что ищешь")
+        : note ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, note)
+        : q.trim() && !found.length ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, "Похожих тем не нашлось. Попробуй другими словами.")
+        : null;
+      return e(M.Box, null,
+        e(M.TextField, { fullWidth: true, size: props.inline ? "medium" : "small", placeholder: "Что ищем? Можно своими словами: «почему тормозит запрос»", value: q, inputRef: input,
+          onChange: function (ev) { setQ(ev.target.value); setSel(0); }, onKeyDown: onKey,
+          inputProps: { "aria-label": "Поиск похожих тем", id: props.id }, sx: { bgcolor: "background.paper", borderRadius: 1 },
+          InputProps: {
+            startAdornment: e(M.InputAdornment, { position: "start" }, icon("search", "small")),
+            endAdornment: SR ? e(M.InputAdornment, { position: "end" },
+              e(M.Tooltip, { title: hearing ? "Остановить запись" : "Сказать голосом · клавиша V или двойной Shift" },
+                e(M.IconButton, { onClick: listen, size: "small", edge: "end", color: hearing ? "error" : "default", className: "eng-mic", "aria-label": "Поиск голосом", "aria-pressed": hearing },
+                  icon("mic", "small")))) : undefined } }),
+        status,
+        found.length ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1.5, mb: 0.5 } }, "Похожие темы · ↑ ↓ выбрать, Enter открыть") : null,
+        list ? (props.inline ? e(M.Paper, { variant: "outlined" }, list) : list) : null);
+    }
+    function Search(props) {
+      return e(M.Dialog, { open: props.open, onClose: props.onClose, maxWidth: "sm", fullWidth: true, PaperProps: { id: "eng-search", sx: { position: "absolute", top: 72, m: 0 } } },
+        e(M.Box, { sx: { p: 2 } }, props.open ? e(SearchBox, { voice: props.voice }) : null));
+    }
+    var NKEY = "dotnet-nav";
+    function navDefault() {
+      if (!PAGE) { return true; } /* на главной дерево — единственная навигация */
+      try { var v = localStorage.getItem(NKEY); if (v === "1" || v === "0") { return v === "1"; } } catch (err) {}
+      return window.innerWidth >= 1500; /* на узком экране дерево на странице-схеме свёрнуто, чтобы не уменьшать схему */
+    }
+    var MAC = /Mac|iPhone|iPad/.test(navigator.platform || "");
+    function Shell(props) {
+      var s1 = React.useState(navDefault), nav = s1[0], setNav = s1[1];
+      var s2 = React.useState(false), find = s2[0], setFind = s2[1];
+      var s3 = React.useState(false), voice = s3[0], setVoice = s3[1];
+      function toggleNav() { setNav(function (v) { try { localStorage.setItem(NKEY, v ? "0" : "1"); } catch (err) {} return !v; }); }
+      React.useEffect(function () {
+        function onKey(ev) {
+          var tg = ev.target && ev.target.tagName, typing = tg === "INPUT" || tg === "TEXTAREA";
+          var k = ev.key.toLowerCase();
+          function openFind() { var box = !PAGE && document.getElementById("eng-find-input"); if (box) { box.focus(); box.select(); } else { setFind(true); } }
+          /* Голосовой поиск с клавиатуры: одна клавиша V (вне полей ввода) или двойной Shift (где угодно). Больше нажимать ничего не нужно. */
+          function voiceNow() {
+            if (document.getElementById("eng-find-input") || document.getElementById("eng-search")) { window.dispatchEvent(new Event("dotnet-voice")); }
+            else { setVoice(true); setFind(true); }
+          }
+          if (ev.key === "Shift") {
+            if (ev.repeat) { return; }
+            var now = Date.now();
+            if (now - (onKey.shift || 0) < 450) { onKey.shift = 0; ev.preventDefault(); voiceNow(); } else { onKey.shift = now; }
+            return;
+          }
+          onKey.shift = 0;
+          if ((ev.metaKey || ev.ctrlKey) && (k === "k" || k === "л")) { ev.preventDefault(); openFind(); return; }
+          if (typing || ev.metaKey || ev.ctrlKey || ev.altKey) { return; }
+          if (ev.code === "KeyV") { ev.preventDefault(); voiceNow(); }
+          else if (ev.code === "Slash") { ev.preventDefault(); openFind(); }
+          else if (ev.code === "BracketLeft") { toggleNav(); }
+        }
+        function onFind(ev) { setVoice(ev && ev.detail === "voice"); setFind(true); }
+        document.addEventListener("keydown", onKey);
+        window.addEventListener("dotnet-find", onFind);
+        return function () { document.removeEventListener("keydown", onKey); window.removeEventListener("dotnet-find", onFind); };
+      }, []);
+      return e(M.ThemeProvider, { theme: theme },
+        e(M.CssBaseline),
+        e(M.Box, { className: nav ? "eng-navopen" : undefined, sx: { display: "flex", alignItems: "flex-start" } },
+          nav ? e(Nav) : null,
+          e(M.Box, { sx: { flexGrow: 1, minWidth: 0 } },
+            e(TopBar, null,
+              e(M.Tooltip, { title: (nav ? "Скрыть" : "Показать") + " дерево разделов · клавиша [" },
+                e(M.IconButton, { onClick: toggleNav, size: "small", edge: "start", "aria-label": "Дерево разделов", id: "eng-nav-btn" }, icon("menu", "small"))),
+              props.bar,
+              !PAGE ? null : e(M.Button, { onClick: function () { setFind(true); }, size: "small", color: "inherit", variant: "outlined", startIcon: icon("search", "small"), id: "eng-search-btn",
+                title: "Поиск по страницам · " + (MAC ? "⌘K" : "Ctrl+K") + " или /", sx: { flexShrink: 0, textTransform: "none", borderColor: "divider", color: "text.secondary", minWidth: 0 } }, e("span", { className: "eng-opt" }, MAC ? "Поиск  ⌘K" : "Поиск  Ctrl K")),
+              PAGE && SR ? e(M.Tooltip, { title: "Поиск голосом: клавиша V или двойной Shift" },
+                e(M.IconButton, { onClick: function () { setVoice(true); setFind(true); }, size: "small", id: "eng-voice-btn", "aria-label": "Поиск голосом" }, icon("mic", "small"))) : null),
+            props.children)),
+        e(Search, { open: find, voice: voice, onClose: function () { setFind(false); setVoice(false); } }));
+    }
+    /* «Хлебные крошки»: раздел › тема. Ведут на главную, где раскрыт этот раздел. */
+    function Crumbs() {
+      var sec = secOf(ME), tp = topicOf(ME);
+      if (!sec || !tp) { return null; }
+      return e(M.Breadcrumbs, { separator: "›", "aria-label": "Где эта страница", sx: { flexShrink: 1000, minWidth: 0, display: { xs: "none", lg: "block" }, ".eng-navopen &": { display: { xs: "none", xl: "block" } }, "& ol": { flexWrap: "nowrap" }, "& li": { minWidth: 0 } } },
+        e(M.Link, { href: HOME + "#" + sec.id, underline: "hover", color: "text.secondary", variant: "body2", noWrap: true, sx: { display: "block" } }, sec.name),
+        e(M.Link, { href: HOME + "#" + sec.id + "/" + tp.id, underline: "hover", color: "text.secondary", variant: "body2", noWrap: true, sx: { display: "block" } }, tp.name),
+        e("span", null));
+    }
+    /* Соседние страницы: назад и вперёд по порядку темы, на краю темы — в соседнюю тему. */
+    function Neighbors() {
+      var i = SITE.pages.indexOf(ME), prev = SITE.pages[i - 1], next = SITE.pages[i + 1];
+      var list = topicPages(ME.sec, ME.topic), pos = list.indexOf(ME) + 1;
+      function btn(p, name, label) {
+        var other = p && (p.topic !== ME.topic || p.sec !== ME.sec), tp = p ? topicOf(p) : null;
+        var tip = p ? label + ": «" + p.title + "»" + (other && tp ? " (тема «" + tp.name + "»)" : "") : (name === "chevL" ? "Это первая страница" : "Это последняя страница");
+        return e(M.Tooltip, { title: tip }, e("span", null,
+          e(M.IconButton, { component: p ? "a" : "button", href: p ? pageHref(p) : undefined, disabled: !p, size: "small", "aria-label": label, className: "eng-nb" }, icon(name, "small"))));
+      }
+      return e(M.Stack, { direction: "row", alignItems: "center", sx: { flexShrink: 0, display: { xs: "none", md: "flex" } } },
+        btn(prev, "chevL", "Предыдущая"),
+        e(M.Tooltip, { title: "Страница " + pos + " из " + list.length + " в теме" },
+          e(M.Typography, { variant: "caption", color: "text.secondary", sx: { minWidth: 30, textAlign: "center" } }, pos + "/" + list.length)),
+        btn(next, "chevR", "Следующая"));
+    }
+
+    /* ───────────── Главная: разделы → темы → страницы ───────────── */
+    function Keycap(props) {
+      return e(M.Box, { component: "kbd", sx: { fontFamily: "inherit", fontSize: 12, lineHeight: "20px", px: 0.75, minWidth: 22, textAlign: "center", display: "inline-block",
+        border: 1, borderColor: "divider", borderBottomWidth: 2, borderRadius: 1, bgcolor: "background.paper", color: "text.primary" } }, props.children);
+    }
+    function Index() {
+      var marks = useMarks();
+      var doneCount = doneIn(SITE.pages, marks), total = SITE.pages.length;
+      var again = SITE.pages.filter(function (p) { return marks[p.slug] === "again"; });
+      var recent = [];
+      try { recent = (JSON.parse(localStorage.getItem("dotnet-recent") || "[]") || []).map(pageBySlug).filter(Boolean); } catch (err) {}
+      var last = recent[0] || null, first = SITE.pages[0];
+      var lastTopic = last ? topicOf(last) : null;
+      function small(list, showMark) {
+        return e(M.Paper, { variant: "outlined" }, e(M.List, { disablePadding: true }, list.map(function (p, i) {
+          var sec = secOf(p), tp = topicOf(p);
+          return e(M.ListItemButton, { key: p.slug, component: "a", href: pageHref(p), divider: i < list.length - 1, sx: { py: 1 } },
+            e(M.ListItemText, { primary: p.title, secondary: (sec ? sec.name : "") + " › " + (tp ? tp.name : ""), sx: { m: 0, minWidth: 0 },
+              primaryTypographyProps: { noWrap: true }, secondaryTypographyProps: { noWrap: true } }),
+            showMark ? e(Dot, { mark: marks[p.slug] }) : null);
+        })));
+      }
+      function block(title, hint, list, empty, showMark) {
+        return e(M.Box, { component: "section", sx: { minWidth: 0 } },
+          e(M.Stack, { direction: "row", alignItems: "baseline", sx: { gap: 1, mb: 1 } },
+            e(M.Typography, { variant: "subtitle1", component: "h2", sx: { fontWeight: 500 } }, title),
+            list.length ? e(M.Typography, { variant: "body2", color: "text.secondary" }, hint) : null),
+          list.length ? small(list, showMark)
+            : e(M.Paper, { variant: "outlined", sx: { p: 2, borderStyle: "dashed", bgcolor: "transparent" } }, e(M.Typography, { variant: "body2", color: "text.secondary" }, empty)));
+      }
+      return e(Shell, { bar: e(React.Fragment, null,
+          e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { mr: 1, fontSize: 18 } }, SITE.title),
+          e(M.Box, { sx: { flexGrow: 1 } })) },
+        e(M.Container, { maxWidth: "md", sx: { py: 4 } },
+          e(M.Paper, { variant: "outlined", sx: { p: 3, mb: 2 } },
+            e(M.Stack, { direction: { xs: "column", sm: "row" }, alignItems: { sm: "center" }, sx: { gap: 3 } },
+              e(M.Box, { sx: { flexGrow: 1, minWidth: 0 } },
+                e(M.Typography, { variant: "body2", color: "text.secondary" }, SITE.sub),
+                e(M.Stack, { direction: "row", alignItems: "baseline", sx: { gap: 1, mt: 1 } },
+                  e(M.Typography, { variant: "h3", component: "div", sx: { fontWeight: 500, lineHeight: 1 } }, doneCount),
+                  e(M.Typography, { variant: "body1", color: "text.secondary" }, "из " + total + " страниц пройдено")),
+                e(M.LinearProgress, { variant: "determinate", value: total ? doneCount / total * 100 : 0, color: "success", sx: { mt: 1.5, height: 8, borderRadius: 4, bgcolor: "action.hover" } })),
+              e(M.Box, { sx: { flexShrink: 0, maxWidth: { sm: 300 }, textAlign: { sm: "right" } } },
+                e(M.Button, { component: "a", href: pageHref(last || first), variant: "contained", disableElevation: true, size: "large", endIcon: icon("fwd"), id: "eng-continue",
+                  sx: { textTransform: "none" } }, last ? "Продолжить" : "Начать"),
+                e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, (last || first).title + (lastTopic ? " · " + lastTopic.name : ""))))),
+          e(M.Box, { sx: { mb: 4 } }, e(SearchBox, { inline: true, id: "eng-find-input" })),
+          e(M.Box, { sx: { display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3, alignItems: "start" } },
+            block("Повторить", String(again.length), again, "Здесь собираются страницы с отметкой «Повторить». Отметка ставится в шапке страницы."),
+            block("Недавние", "", recent.slice(0, 5), "Здесь появятся последние открытые страницы.", true)),
+          e(M.Stack, { direction: "row", sx: { gap: 2.5, mt: 4, flexWrap: "wrap", color: "text.secondary" } },
+            [["←", "→", "шаги"], ["P", "автопоказ"], ["R", "повторить шаг"], ["[", "дерево разделов"], ["/", "поиск"], ["V", "поиск голосом"], ["Shift", "Shift", "то же из любого места"]].map(function (k, i) {
+              return e(M.Stack, { key: i, direction: "row", alignItems: "center", sx: { gap: 0.5 } },
+                k.slice(0, -1).map(function (c) { return e(Keycap, { key: c }, c); }),
+                e(M.Typography, { variant: "body2", sx: { ml: 0.5 } }, k[k.length - 1]));
+            }))));
+    }
+
+    /* ───────────── Страница-сцена ───────────── */
+    var STEPS, LAST, PLAYLAST;
+    function refreshSteps() {
+      if (PAGE && PAGE.quiz && PAGE.quiz.length && !PAGE.steps.some(function (x) { return x.quiz; })) {
+        PAGE.steps.push({ tag: "тест", short: "Тест", title: "Проверь себя", quiz: true });
+      }
+      STEPS = PAGE ? PAGE.steps : [];
+      LAST = STEPS.length - 1;
+      PLAYLAST = (PAGE && PAGE.quiz && PAGE.quiz.length) ? LAST - 1 : LAST; /* автопоказ не заходит в тест */
+    }
+    /* Страница со своими входными данными строит шаги функцией: PAGE.input.apply(значения) → текст ошибки или null. */
+    if (PAGE && PAGE.input) {
+      var init = {};
+      PAGE.input.fields.forEach(function (f) { init[f.key] = f.value; });
+      PAGE.input.apply(init);
+    }
+    refreshSteps();
+    var ME = PAGE ? pageBySlug(PAGE.slug) : null;
+    var SIZE = PAGE ? (PAGE.size || [900, 500]) : null;
+    var BOARD = !!(PAGE && (PAGE.kind === "cards" || PAGE.kind === "sheet"));
+
+    function inSteps(spec, n) {
+      var parts = spec.split(",");
+      for (var i = 0; i < parts.length; i++) {
+        var r = parts[i].split("-");
+        var a = Number(r[0]);
+        var b = r.length > 1 ? Number(r[1]) : a;
+        if (n >= a && n <= b) { return true; }
+      }
+      return false;
+    }
+    function applyStage(n) {
+      var stage = document.getElementById("stage");
+      if (!stage) { return; }
+      stage.setAttribute("data-step", n);
+      var list = stage.querySelectorAll("[data-steps]"), fresh = 0, kept = 0;
+      for (var i = 0; i < list.length; i++) {
+        var was = list[i].classList.contains("on"), now = inSteps(list[i].getAttribute("data-steps"), n);
+        list[i].classList.toggle("on", now);
+        list[i].classList.toggle("just", now && !was);
+        if (now && !was) { fresh++; } else if (now) { kept++; }
+      }
+      /* Что изменилось: новое остаётся ярким, уже знакомое на секунду приглушается. Только когда есть и то и другое. */
+      clearTimeout(applyStage.timer);
+      stage.classList.remove("dimold");
+      if (fresh && kept && !stage.classList.contains("notrans")) {
+        stage.classList.add("dimold");
+        applyStage.timer = setTimeout(function () { stage.classList.remove("dimold"); }, 1100);
+      }
+      if (PAGE.onStep) { PAGE.onStep(stage, n); }
+    }
+    /* Повтор шага: мгновенно откатиться на предыдущий и проиграть переход заново. */
+    function replayStage(n) {
+      var stage = document.getElementById("stage");
+      if (!stage) { return; }
+      stage.classList.add("notrans");
+      applyStage(Math.max(1, n - 1));
+      stage.setAttribute("data-step", "0");
+      stage.getBoundingClientRect();
+      stage.classList.remove("notrans");
+      applyStage(n);
+    }
+
+    /* Доска: страницы-карточки и шпаргалки. Вместо схемы слева таблица шага.
+       step.board = { title, note, head: [..], rows: [[..]], list: [..], code, mono: [номера столбцов] } */
+    function Board(props) {
+      var b = props.step.board || {};
+      var out = [];
+      if (b.title) { out.push(e(M.Typography, { key: "t", variant: "h6", component: "div", sx: { mb: 1.5 } }, b.title)); }
+      if (b.rows) {
+        out.push(e(M.Table, { key: "tb", size: "small", sx: { mb: 2, "& td, & th": { fontSize: 15, lineHeight: 1.45, verticalAlign: "top", py: 1 } } },
+          b.head ? e(M.TableHead, null, e(M.TableRow, null, b.head.map(function (h, i) {
+            return e(M.TableCell, { key: i, sx: { fontWeight: 700, color: "text.secondary" } }, h); }))) : null,
+          e(M.TableBody, null, b.rows.map(function (r, i) {
+            return e(M.TableRow, { key: i }, r.map(function (c, j) {
+              return e(M.TableCell, { key: j, sx: { fontWeight: j === 0 ? 500 : 400, whiteSpace: j === 0 ? "nowrap" : "normal",
+                fontFamily: (b.mono || []).indexOf(j) >= 0 ? "ui-monospace,Menlo,Consolas,monospace" : undefined } }, rich(c)); })); }))));
+      }
+      if (b.list) {
+        out.push(e(M.Box, { key: "l", component: "ul", sx: { pl: 2.5, mt: 0, mb: 2 } }, b.list.map(function (x, i) {
+          return e(M.Typography, { key: i, component: "li", variant: "body1", sx: { mb: 0.75, lineHeight: 1.55 } }, rich(x)); })));
+      }
+      if (b.code) { out.push(e("pre", { key: "c", className: "eng-code eng-code-wide" }, b.code)); }
+      if (b.note) { out.push(e(M.Typography, { key: "n", variant: "body2", color: "text.secondary" }, rich(b.note))); }
+      var see = props.step.see && pageBySlug(props.step.see);
+      if (see && see.ready) {
+        out.push(e(M.Button, { key: "see", component: "a", href: pageHref(see), variant: "outlined", size: "small", endIcon: icon("fwd", "small"),
+          sx: { textTransform: "none", mt: 2 } }, "Схема по шагам: " + see.title));
+      }
+      return e("div", { id: "stage", style: { minHeight: 460, padding: "12px 16px" } }, out);
+    }
+
+    function Diagram(props) {
+      var ref = React.useRef(null);
+      React.useEffect(function () {
+        var box = ref.current, svg;
+        if (PAGE.scene) {
+          var s = Scene(SIZE[0], SIZE[1], PAGE.title);
+          PAGE.scene(s);
+          svg = s.done();
+        } else { svg = PAGE.svg; }
+        box.innerHTML = svg;
+        var stage = box.querySelector("#stage");
+        stage.classList.add("notrans");
+        applyStage(props.step);
+        stage.getBoundingClientRect();
+        stage.classList.remove("notrans");
+      }, []);
+      React.useEffect(function () { applyStage(props.step); }, [props.step]);
+      React.useEffect(function () { if (props.replayTick > 0) { replayStage(props.step); } }, [props.replayTick]);
+      return e("div", { ref: ref, style: VARS });
+    }
+
+    /* Тест в конце страницы: вопрос, варианты, после выбора — разбор и ссылка на шаг. */
+    function Quiz(props) {
+      var ans = props.answers;
+      return e("div", { id: "stage", className: "eng-quiz", style: { minHeight: 460, padding: "12px 16px", maxWidth: 760 } },
+        PAGE.quiz.map(function (x, i) {
+          var picked = ans[i];
+          var done = picked !== undefined;
+          return e(M.Box, { key: i, sx: { mb: 3 } },
+            e(M.Typography, { variant: "subtitle1", component: "div", sx: { fontWeight: 500, mb: 1 } }, (i + 1) + ". ", rich(x.q)),
+            x.code ? e("pre", { className: "eng-code eng-code-wide" + (x.numbered ? " eng-trace" : "") }, x.numbered
+              ? x.code.split("\n").map(function (ln, k) { return e("span", { key: k, className: "ln" }, e("i", null, k + 1), ln || " ", "\n"); })
+              : x.code) : null,
+            e(M.Stack, { sx: { gap: 0.75 } }, x.opts.map(function (o, j) {
+              var right = done && j === x.ok, wrong = done && j === picked && j !== x.ok;
+              return e(M.Button, { key: j, variant: "outlined", disabled: done && !right && !wrong,
+                color: right ? "success" : wrong ? "error" : "inherit",
+                onClick: function () { if (!done) { props.onPick(i, j); } },
+                sx: { justifyContent: "flex-start", textAlign: "left", textTransform: "none", fontWeight: 400, fontSize: 15, lineHeight: 1.4, py: 0.9,
+                  borderWidth: right || wrong ? 2 : 1, pointerEvents: done ? "none" : "auto",
+                  bgcolor: right ? "rgba(46,125,50,.08)" : wrong ? "rgba(211,47,47,.06)" : "transparent" } },
+                e("span", null, rich(o), right ? " — верно" : wrong ? " — неверно" : ""));
+            })),
+            done ? e(M.Typography, { variant: "body2", color: "text.secondary", component: "div", sx: { mt: 1, lineHeight: 1.6 } },
+              rich(x.why || ""),
+              x.step ? e(M.Link, { component: "button", type: "button", onClick: function () { props.go(x.step - 1); }, sx: { ml: 1, verticalAlign: "baseline" } }, "к шагу " + x.step) : null) : null);
+        }));
+    }
+    function QuizSide(props) {
+      var n = PAGE.quiz.length, ans = props.answers, got = 0, ok = 0;
+      for (var i = 0; i < n; i++) { if (ans[i] !== undefined) { got++; if (ans[i] === PAGE.quiz[i].ok) { ok++; } } }
+      var out = [];
+      if (got < n) {
+        out.push(e(M.Typography, { key: "a", variant: "body1", sx: { mb: 1.5, lineHeight: 1.65 } },
+          "Ответь на вопросы слева. После выбора появится разбор и ссылка на шаг, где это объяснялось."));
+        out.push(e(M.Typography, { key: "b", variant: "body2", color: "text.secondary", sx: { mb: 2 } }, "Отвечено: " + got + " из " + n));
+      } else {
+        out.push(e(M.Typography, { key: "a", variant: "h4", component: "div", sx: { mb: 1 }, color: ok === n ? "success.main" : "text.primary" }, ok + " из " + n));
+        out.push(e(M.Typography, { key: "b", variant: "body1", sx: { mb: 2, lineHeight: 1.65 } },
+          ok === n ? "Все ответы верные." : "Открой шаги по ссылкам под вопросами с ошибкой и пройди тест ещё раз."));
+      }
+      if (got > 0) { out.push(e(M.Button, { key: "r", variant: "outlined", size: "small", onClick: props.onReset, sx: { mb: 2, textTransform: "none" } }, "Пройти заново")); }
+      out.push(e(Related, { key: "rel" }));
+      return out;
+    }
+
+    /* Листинг, общий для всей страницы: на каждом шаге подсвечены выполняемые строки и показаны переменные. */
+    function CodeTrace(props) {
+      var step = props.step, prev = props.prev, out = [];
+      var before = {};
+      ((prev && prev.vars) || []).forEach(function (v) { before[v[0]] = String(v[1]); });
+      if (step.vars && step.vars.length) {
+        out.push(e(M.Stack, { key: "v", direction: "row", flexWrap: "wrap", sx: { gap: 0.75, mb: 1 } }, step.vars.map(function (v, i) {
+          var changed = prev && prev.vars && before[v[0]] !== String(v[1]);
+          return e(M.Chip, { key: i, size: "small", variant: changed ? "filled" : "outlined", color: changed ? "primary" : "default",
+            label: v[0] + " = " + v[1], className: "eng-var" });
+        })));
+      }
+      var lines = PAGE.code.split("\n");
+      var any = !!step.line;
+      /* Если карточка не помещается по высоте, листинг сворачивается до блоков с подсвеченными строками. */
+      var fs = React.useState(null), folded = fs[0], setFolded = fs[1];
+      var ref = React.useRef(null);
+      var sig = String(step.line) + "|" + step.title;
+      var fold = any && folded === sig;
+      React.useLayoutEffect(function () {
+        if (!any || folded === sig || !ref.current) { return; }
+        var card = ref.current.closest(".MuiCardContent-root");
+        if (card && card.scrollHeight - card.clientHeight > 12) { setFolded(sig); }
+      });
+      var keep = null;
+      if (fold) {
+        keep = lines.map(function () { return false; });
+        var blocks = [], cur = [];
+        lines.forEach(function (ln, i) { if (ln.trim() === "") { if (cur.length) { blocks.push(cur); } cur = []; } else { cur.push(i); } });
+        if (cur.length) { blocks.push(cur); }
+        blocks.forEach(function (b) {
+          var hit = b.filter(function (i) { return inSteps(String(step.line), i + 1); });
+          if (!hit.length) { return; }
+          if (blocks.length > 1 && b.length <= 8) { b.forEach(function (i) { keep[i] = true; }); return; }
+          hit.forEach(function (h) { for (var i = Math.max(b[0], h - 1); i <= Math.min(b[b.length - 1], h + 1); i++) { keep[i] = true; } });
+        });
+      }
+      var rows = [], gap = false;
+      lines.forEach(function (ln, i) {
+        if (keep && !keep[i]) { if (!gap && ln.trim() !== "") { rows.push(e("span", { key: "g" + i, className: "ln gap" }, e("i", null, ""), "⋯\n")); gap = true; } return; }
+        if (keep && ln.trim() === "") { return; }
+        gap = false;
+        rows.push(e("span", { key: i, className: "ln" + (any && inSteps(String(step.line), i + 1) ? " on" : "") }, e("i", null, i + 1), ln || " ", "\n"));
+      });
+      out.push(e("pre", { key: "c", ref: ref, className: "eng-code eng-trace" + (any ? " has" : "") }, rows));
+      return out;
+    }
+
+    /* Вопрос-прогноз на шаге: сначала попытка, потом следующий шаг показывает ответ. */
+    function Ask(props) {
+      var a = props.ask;
+      var s = React.useState(-1), picked = s[0], setPicked = s[1];
+      var done = picked >= 0;
+      return e(M.Paper, { variant: "outlined", className: "eng-ask", sx: { p: 1.5, mt: 1.5, borderColor: "primary.main" } },
+        e(M.Typography, { variant: "overline", color: "primary", component: "div", sx: { lineHeight: 1.4, mb: 0.5 } }, "Прогноз"),
+        e(M.Typography, { variant: "body2", sx: { fontWeight: 500, mb: 1 } }, rich(a.q)),
+        e(M.Stack, { direction: "row", flexWrap: "wrap", sx: { gap: 1 } }, a.opts.map(function (o, j) {
+          var right = done && j === a.ok, wrong = done && j === picked && j !== a.ok;
+          return e(M.Button, { key: j, size: "small", variant: "outlined", color: right ? "success" : wrong ? "error" : "inherit",
+            disabled: done && !right && !wrong, onClick: function () { if (!done) { setPicked(j); } },
+            sx: { justifyContent: "flex-start", textAlign: "left", textTransform: "none", fontWeight: 400, pointerEvents: done ? "none" : "auto",
+              borderWidth: right || wrong ? 2 : 1 } }, e("span", null, rich(o)));
+        })),
+        done ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } },
+          (picked === a.ok ? "Верно. " : "Не так. "), rich(a.why || ""), " Жми «Дальше»: схема покажет это.") : null);
+    }
+
+    function InputBar(props) {
+      var F = PAGE.input.fields, TEXTY = F.some(function (f) { return f.type !== "range" && f.type !== "toggle"; });
+      var s = React.useState(function () { var v = {}; F.forEach(function (f) { v[f.key] = f.value; }); return v; }), vals = s[0], setVals = s[1];
+      var s2 = React.useState(""), err = s2[0], setErr = s2[1];
+      function submit(v) {
+        var msg = PAGE.input.apply(v);
+        if (msg) { setErr(msg); return; }
+        setErr(""); props.onApplied();
+      }
+      function reset() { var v = {}; F.forEach(function (f) { v[f.key] = f.value; }); setVals(v); submit(v); }
+      return e(M.Box, { className: "eng-input", component: "form", onSubmit: function (ev) { ev.preventDefault(); submit(vals); },
+          sx: { display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: 1, mb: 1, pb: 1.5, borderBottom: 1, borderColor: "divider" } },
+        e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1, mr: 0.5 } }, PAGE.input.title || "Свои данные:"),
+        F.map(function (f) {
+          function setNow(val) { var v = {}, k; for (k in vals) { v[k] = vals[k]; } v[f.key] = val; setVals(v); submit(v); }
+          if (f.type === "range") {   /* ползунок: пересчёт сразу */
+            return e(M.Box, { key: f.key, sx: { width: f.width || 240, px: 1 } },
+              e(M.Typography, { variant: "caption", color: "text.secondary", component: "div" }, f.label + ": " + vals[f.key] + (f.unit ? " " + f.unit : "")),
+              e(M.Slider, { size: "small", min: f.min, max: f.max, step: f.step || 1, marks: f.marks === false ? false : true, value: Number(vals[f.key]),
+                onKeyDown: function (ev) { ev.stopPropagation(); },
+                onChange: function (ev, val) { if (val !== Number(vals[f.key])) { setNow(val); } } }));
+          }
+          if (f.type === "toggle") {  /* переключатель вариантов: пересчёт сразу */
+            return e(M.ToggleButtonGroup, { key: f.key, size: "small", exclusive: true, color: "primary", value: vals[f.key],
+                onChange: function (ev, val) { if (val !== null) { setNow(val); } }, sx: { height: 40 } },
+              f.options.map(function (o) { return e(M.ToggleButton, { key: o.value, value: o.value, sx: { textTransform: "none", px: 1.5 } }, o.label); }));
+          }
+          return e(M.TextField, { key: f.key, size: "small", label: f.label, value: vals[f.key],
+            onChange: function (ev) { var v = {}, k; for (k in vals) { v[k] = vals[k]; } v[f.key] = ev.target.value; setVals(v); },
+            onKeyDown: function (ev) { ev.stopPropagation(); },
+            sx: { width: f.width || 160 }, inputProps: { style: { fontFamily: "ui-monospace,Menlo,Consolas,monospace", fontSize: 14 } } });
+        }),
+        TEXTY ? e(M.Button, { type: "submit", variant: "outlined", sx: { textTransform: "none", height: 40 } }, "Пересчитать") : null,
+        TEXTY ? e(M.Button, { type: "button", onClick: reset, color: "inherit", sx: { textTransform: "none", height: 40 } }, "Сбросить") : null,
+        err ? e(M.Typography, { variant: "body2", color: "error", sx: { width: "100%" } }, err)
+          : PAGE.input.hint ? e(M.Typography, { variant: "caption", color: "text.secondary", sx: { width: "100%" } }, PAGE.input.hint) : null);
+    }
+
+    function Related(props) {
+      if (!ME) { return null; }
+      var needs = (ME.needs || []).filter(pageBySlug);
+      var next = SITE.pages.filter(function (p) { return (p.needs || []).indexOf(ME.slug) >= 0; }).map(function (p) { return p.slug; });
+      function row(title, list) {
+        if (!list.length) { return null; }
+        return e(M.Box, { sx: { mb: 1 } },
+          e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mb: 0.5 } }, title),
+          e(M.Stack, { direction: "row", flexWrap: "wrap", sx: { gap: 0.75 } },
+            list.map(function (slug) { return e(PageChip, { key: slug, slug: slug }); })));
+      }
+      var mix = (ME.confuse || []).filter(pageBySlug);
+      if (props.only === "needs") { return row("Опирается на темы", needs); }
+      if (!needs.length && !next.length && !mix.length) { return null; }
+      return e(M.Box, { sx: { mb: 1.5 } },
+        e(M.Typography, { variant: "overline", color: "text.secondary", component: "div" }, "Связанные темы"),
+        row("Сначала", needs), row("Дальше", next), row("Часто путают с", mix));
+    }
+
+    function StepBody(props) {
+      var step = props.step, out = [];
+      /* Если карточка не помещается по высоте, списки вопросов сворачиваются в одну строку. */
+      var st0 = React.useState(false), tight = st0[0], setTight = st0[1];
+      /* Самопроверка: «знал / не знал» под ответом. Живёт до ухода со страницы, нигде не хранится. */
+      var st1 = React.useState({}), known = st1[0], setKnown = st1[1];
+      function mark(i, v) { setKnown(function (k) { var n = {}, x; for (x in k) { n[x] = k[x]; } n[i] = v; return n; }); }
+      React.useLayoutEffect(function () {
+        var c = document.querySelector(".MuiCardContent-root");
+        if (!tight && c && c.scrollHeight - c.clientHeight > 12) { setTight(true); }
+      });
+      if (step.quiz) { return e(QuizSide, { answers: props.answers, onReset: props.onReset }); }
+      /* Карточка-оглавление: у темы есть отдельная страница со схемой. */
+      if (!BOARD && step.see && pageBySlug(step.see) && pageBySlug(step.see).ready) {
+        out.push(e(M.Button, { key: "see", component: "a", href: pageHref(pageBySlug(step.see)), variant: "outlined", size: "small", endIcon: icon("fwd", "small"),
+          sx: { textTransform: "none", mb: 1.5, textAlign: "left" } }, "Схема по шагам: " + pageBySlug(step.see).title));
+      }
+      if (PAGE.code && step.line !== undefined) { out.push(e(CodeTrace, { key: "trace", step: step, prev: props.prev })); }
+      (step.p || []).forEach(function (t, i) {
+        out.push(e(M.Typography, { key: "p" + i, variant: "body1", sx: { mb: 1.5, lineHeight: 1.65 } }, rich(t)));
+      });
+      if (step.code) { out.push(e("pre", { key: "code", className: "eng-code" }, step.code)); }
+      if (step.sum) {
+        out.push(e(M.Box, { key: "sum", component: "ul", sx: { pl: 2.5, mt: 0, mb: 2 } },
+          step.sum.map(function (t, i) {
+            return e(M.Typography, { key: i, component: "li", variant: "body1", sx: { mb: 0.75, lineHeight: 1.55 } }, rich(t));
+          })));
+      }
+      if (step.qa) {
+        /* Пункты «На пальцах» и «Чего не говорить» — из разборов корпуса; показываются отдельной группой. */
+        var isNote = function (x) { return /^(На пальцах|Чего не говорить|Где ломается|Ключевые факты)/.test(x.q); };
+        var groups = [["Что спросят на собеседовании", step.qa.filter(function (x) { return !isNote(x); })],
+                      ["Из разбора", step.qa.filter(isNote)]];
+        groups.forEach(function (g, gi) {
+          if (!g[1].length) { return; }
+          var marked = gi === 0 ? g[1].filter(function (x, i) { return known[i] !== undefined; }).length : 0;
+          var knew = gi === 0 ? g[1].filter(function (x, i) { return known[i] === true; }).length : 0;
+          out.push(e(M.Typography, { key: "qh" + gi, variant: "overline", color: "text.secondary", component: "div", sx: { mb: 0.5 } },
+            g[0] + (marked ? " · знал " + knew + " из " + marked : "")));
+          var items = g[1].map(function (x, i) {
+              return e(M.Accordion, { key: i, disableGutters: true, elevation: 0, square: true, variant: "outlined",
+                  sx: { "&:not(:first-of-type)": { borderTop: 0 }, "&:before": { display: "none" } } },
+                e(M.AccordionSummary, { expandIcon: icon("expand", "small"), sx: { minHeight: 40, "& .MuiAccordionSummary-content": { my: 1 } } },
+                  e(M.Typography, { variant: "body2", sx: { fontWeight: 500, color: gi === 0 && known[i] === true ? "success.main" : gi === 0 && known[i] === false ? "error.main" : undefined } }, x.q)),
+                e(M.AccordionDetails, { sx: { pt: 0 } },
+                  e(M.Typography, { variant: "body2", color: "text.secondary" }, rich(x.a)),
+                  gi === 0 ? e(M.Stack, { direction: "row", sx: { gap: 1, mt: 1 } },
+                    e(M.Chip, { label: "Знал", size: "small", clickable: true, color: known[i] === true ? "success" : "default", variant: known[i] === true ? "filled" : "outlined", onClick: function () { mark(i, true); } }),
+                    e(M.Chip, { label: "Не знал", size: "small", clickable: true, color: known[i] === false ? "error" : "default", variant: known[i] === false ? "filled" : "outlined", onClick: function () { mark(i, false); } })) : null));
+            });
+          /* Длинный список из разборов сворачивается в одну строку, чтобы карточка не прокручивалась. */
+          if ((gi === 1 && items.length > (tight ? 1 : 4)) || (gi === 0 && items.length > (tight ? 2 : 6))) {
+            out.push(e(M.Accordion, { key: "qa" + gi, disableGutters: true, elevation: 0, square: true, variant: "outlined", sx: { mb: 2, "&:before": { display: "none" } } },
+              e(M.AccordionSummary, { expandIcon: icon("expand", "small"), sx: { minHeight: 40, "& .MuiAccordionSummary-content": { my: 1 } } },
+                e(M.Typography, { variant: "body2", sx: { fontWeight: 500 } }, (gi === 0 ? "Вопросы и ответы: " : "Из разборов корпуса: ") + items.length)),
+              e(M.AccordionDetails, { sx: { p: 0 } }, items)));
+          } else { out.push(e(M.Box, { key: "qa" + gi, sx: { mb: 2 } }, items)); }
+        });
+      }
+      if (props.first) { out.push(e(Related, { key: "needs", only: "needs" })); }
+      if (props.last) {
+        /* В тесной карточке связанные темы тоже уходят под одну строку. */
+        if (tight) {
+          out.push(e(M.Accordion, { key: "rel", disableGutters: true, elevation: 0, square: true, variant: "outlined", sx: { mb: 1.5, "&:before": { display: "none" } } },
+            e(M.AccordionSummary, { expandIcon: icon("expand", "small"), sx: { minHeight: 40, "& .MuiAccordionSummary-content": { my: 1 } } },
+              e(M.Typography, { variant: "body2", sx: { fontWeight: 500 } }, "Связанные темы")),
+            e(M.AccordionDetails, { sx: { pt: 0 } }, e(Related, null))));
+        } else { out.push(e(Related, { key: "rel" })); }
+      }
+      if (step.src || step.web || step.unverified) {
+        out.push(e(M.Typography, { key: "src", variant: "caption", color: "text.secondary", component: "div", sx: { mt: 0.5, lineHeight: 1.7 } },
+          step.src ? srcRich(step.src) : null,
+          (step.web || []).map(function (wsrc, i) {
+            return e("span", { key: i }, (step.src || i > 0) ? " · " : "",
+              e(M.Link, { href: wsrc.u, target: "_blank", rel: "noopener", color: "inherit" }, wsrc.t + " ↗"));
+          }),
+          step.unverified ? e(M.Tooltip, { title: step.unverified, enterTouchDelay: 0 },
+            e(M.Chip, { label: "не сверено", size: "small", variant: "outlined", color: "warning", tabIndex: 0, sx: { ml: 1 } })) : null));
+      }
+      return out;
+    }
+
+    /* Ответ за 30 секунд: PAGE.brief = [{ t: "название разбора", text: "…" }] — дословный раздел разбора корпуса. */
+    function Brief(props) {
+      return e(M.Dialog, { open: props.open, onClose: props.onClose, maxWidth: "sm", fullWidth: true },
+        e(M.DialogTitle, null, "Ответ за 30 секунд"),
+        e(M.DialogContent, { dividers: true },
+          PAGE.brief.map(function (b, i) {
+            return e(M.Box, { key: i, sx: { mb: i < PAGE.brief.length - 1 ? 2.5 : 0 } },
+              PAGE.brief.length > 1 || b.t ? e(M.Typography, { variant: "overline", color: "text.secondary", component: "div" }, b.t) : null,
+              e(M.Typography, { variant: "body1", sx: { lineHeight: 1.6, whiteSpace: "pre-line" } }, b.text));
+          }),
+          e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 2 } }, "Текст из корпуса: раздел «Ответ за 30 секунд» разбора или «Коротко» статьи. Попробуйте сначала произнести ответ вслух.")),
+        e(M.DialogActions, null, e(M.Button, { onClick: props.onClose }, "Закрыть")));
+    }
+    function Lesson() {
+      var s7 = React.useState(false), briefOpen = s7[0], setBriefOpen = s7[1];
+      /* Сравнение на одной сцене: step.flip = { to: номер шага, here: "подпись этого шага", there: "подпись другого" } */
+      var s8 = React.useState(false), peek = s8[0], setPeek = s8[1];
+      var s1 = React.useState(function () {
+        var n = parseInt((location.hash || "").slice(1), 10);
+        return n >= 1 && n <= STEPS.length ? n - 1 : 0;
+      }), cur = s1[0], setCur = s1[1];
+      var s3 = React.useState(false), playing = s3[0], setPlaying = s3[1];
+      var s4 = React.useState(0), tick = s4[0], setTick = s4[1];
+      var s5 = React.useState({}), answers = s5[0], setAnswers = s5[1];
+      var s6 = React.useState(0), gen = s6[0], setGen = s6[1];
+      function applied() { refreshSteps(); setPlaying(false); setAnswers({}); setCur(function (c) { return PAGE.input.keepStep ? Math.min(c, STEPS.length - 1) : 0; }); setGen(function (g) { return g + 1; }); }
+      function pick(i, j) {
+        setAnswers(function (a) {
+          var b = {}, k; for (k in a) { b[k] = a[k]; } b[i] = j;
+          return b;
+        });
+      }
+
+      React.useEffect(function () {
+        setPeek(false);
+        try { history.replaceState(null, "", "#" + (cur + 1)); } catch (err) {}
+      }, [cur]);
+      React.useEffect(function () {
+        if (!playing) { return undefined; }
+        var t = setInterval(function () { setCur(function (c) { return Math.min(c + 1, PLAYLAST); }); }, 7000);
+        return function () { clearInterval(t); };
+      }, [playing]);
+      React.useEffect(function () { if (playing && cur >= PLAYLAST) { setPlaying(false); } }, [playing, cur]);
+
+      function go(i) { setPlaying(false); setCur(Math.max(0, Math.min(LAST, i))); }
+      function togglePlay() {
+        if (playing) { setPlaying(false); return; }
+        if (cur >= PLAYLAST) { setCur(0); }
+        setPlaying(true);
+      }
+      function replay() { setTick(function (t) { return t + 1; }); }
+
+      React.useEffect(function () {
+        function onKey(ev) {
+          if (ev.metaKey || ev.ctrlKey || ev.altKey) { return; }
+          var tg = ev.target && ev.target.tagName;
+          if (tg === "INPUT" || tg === "TEXTAREA") { return; }
+          var k = ev.key.toLowerCase();
+          if (ev.key === "ArrowRight") { go(cur + 1); }
+          else if (ev.key === "ArrowLeft") { go(cur - 1); }
+          else if (k === "p" || k === "з") { togglePlay(); }
+          else if (k === "r" || k === "к") { replay(); }
+        }
+        document.addEventListener("keydown", onKey);
+        return function () { document.removeEventListener("keydown", onKey); };
+      }, [cur, playing]);
+
+      React.useEffect(function () {
+        try {
+          var r = (JSON.parse(localStorage.getItem("dotnet-recent") || "[]") || []).filter(function (x) { return x !== PAGE.slug; });
+          r.unshift(PAGE.slug);
+          localStorage.setItem("dotnet-recent", JSON.stringify(r.slice(0, 6)));
+        } catch (err) {}
+      }, []);
+      var step = STEPS[cur];
+      var isLast = cur === LAST;
+      var isQuiz = !!step.quiz;
+      var WIDE = BOARD || isQuiz;
+      var lastContent = cur === PLAYLAST;
+      /* «Следующая тема»: следующая готовая страница по порядку манифеста. */
+      var nextPage = null, seen = false;
+      SITE.pages.forEach(function (p) {
+        if (p.slug === PAGE.slug) { seen = true; return; }
+        if (seen && !nextPage && p.ready) { nextPage = p; }
+      });
+      var nextHref = nextPage ? pageHref(nextPage) : HOME;
+      var nextLabel = nextPage ? (nextPage.topic === ME.topic && nextPage.sec === ME.sec ? "Следующая страница" : "Следующая тема") : "На главную";
+
+      return e(Shell, { bar: e(React.Fragment, null,
+          e(Crumbs),
+          e(M.Tooltip, { title: PAGE.sub || "" },
+            e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { fontSize: 18, minWidth: 0 } }, PAGE.title)),
+          e(M.Box, { sx: { flexGrow: 1 } }),
+          e(Neighbors),
+          e(Marks),
+          PAGE.brief && PAGE.brief.length ? e(M.Button, { onClick: function () { setBriefOpen(true); }, size: "small", color: "inherit",
+            sx: { flexShrink: 0, textTransform: "none" } }, "Ответ за 30 секунд") : null,
+          PAGE.brief && PAGE.brief.length ? e(Brief, { open: briefOpen, onClose: function () { setBriefOpen(false); } }) : null,
+          e(M.Button, { onClick: togglePlay, size: "small", color: playing ? "primary" : "inherit", startIcon: icon(playing ? "pause" : "play", "small"),
+            title: "Автопоказ · клавиша P", sx: { flexShrink: 0, textTransform: "none", minWidth: 0 } }, e("span", { className: "eng-opt" }, playing ? "Остановить" : "Автопоказ")),
+          e(M.Button, { onClick: replay, size: "small", color: "inherit", startIcon: icon("replay", "small"),
+            title: "Повторить шаг · клавиша R", sx: { flexShrink: 0, textTransform: "none", minWidth: 0 } }, e("span", { className: "eng-opt" }, "Повторить шаг"))
+        ) },
+        e(M.Box, { sx: { maxWidth: 1400, mx: "auto", p: 2 } },
+          e(M.Box, { sx: { display: "grid", gridTemplateColumns: { xs: "1fr", md: "minmax(0,1fr) 400px" }, gap: 2, alignItems: "stretch" } },
+            e(M.Paper, { variant: "outlined", sx: { p: 1.5, display: "flex", alignItems: WIDE ? "flex-start" : "center", maxHeight: WIDE ? { md: "calc(100vh - 184px)" } : undefined, overflowY: WIDE ? "auto" : undefined } },
+              e(M.Box, { sx: { width: "100%" } },
+                PAGE.input && !isQuiz ? e(InputBar, { onApplied: applied }) : null,
+                isQuiz ? e(Quiz, { answers: answers, onPick: pick, go: go })
+                : BOARD ? e(Board, { step: step })
+                : e(M.Box, { sx: { mx: "auto", transition: "max-width .3s", maxWidth: step.ask ? "calc((100vh - " + (PAGE.input ? 520 : 420) + "px) * " + (SIZE[0] / SIZE[1]).toFixed(3) + ")" : "100%" } },
+                    e(Diagram, { key: gen, step: peek && step.flip ? step.flip.to : cur + 1, replayTick: tick }),
+                    step.flip ? e(M.Stack, { direction: "row", alignItems: "center", justifyContent: "center", sx: { gap: 1, mt: 0.5 } },
+                      e(M.Typography, { variant: "body2", color: "text.secondary" }, "Сравнить на схеме:"),
+                      e(M.ToggleButtonGroup, { size: "small", exclusive: true, color: "primary", value: peek ? "b" : "a", className: "eng-flip",
+                          onChange: function (ev, val) { if (val !== null) { setPeek(val === "b"); } } },
+                        e(M.ToggleButton, { value: "a", sx: { textTransform: "none", py: 0.25, px: 1.5 } }, step.flip.here),
+                        e(M.ToggleButton, { value: "b", sx: { textTransform: "none", py: 0.25, px: 1.5 } }, step.flip.there))) : null),
+                step.ask ? e(Ask, { key: gen + ":" + cur, ask: step.ask }) : null)),
+            e(M.Card, { variant: "outlined", sx: { display: "flex", flexDirection: "column", maxHeight: { md: "calc(100vh - 184px)" }, minHeight: { md: 344 } } },
+              e(M.LinearProgress, { variant: "determinate", value: (cur + 1) / STEPS.length * 100, sx: { flexShrink: 0 } }),
+              e(M.CardContent, { sx: { flexGrow: 1, p: 3, overflowY: "auto" } },
+                e(M.Stack, { direction: "row", justifyContent: "space-between", alignItems: "center", sx: { mb: 2 } },
+                  e(M.Typography, { variant: "body2", color: "text.secondary" }, "Шаг " + (cur + 1) + " из " + STEPS.length),
+                  e(M.Chip, { label: step.tag, size: "small", color: "primary", variant: "outlined" })),
+                e(M.Typography, { variant: "h5", component: "h2", sx: { mb: 2 } }, step.title),
+                e(StepBody, { key: gen + ":" + cur, step: step, prev: cur > 0 ? STEPS[cur - 1] : null, first: cur === 0, last: lastContent && !isQuiz,
+                  answers: answers, onReset: function () { setAnswers({}); } })
+              ),
+              e(M.CardActions, { sx: { p: 2, pt: 1, flexShrink: 0 } },
+                e(M.Button, { onClick: function () { go(cur - 1); }, disabled: cur === 0, startIcon: icon("back") }, "Назад"),
+                e(M.Box, { sx: { flexGrow: 1 } }),
+                isLast
+                  ? e(M.Button, { variant: "contained", disableElevation: true, component: "a", href: nextHref, endIcon: icon("fwd") }, nextLabel)
+                  : e(M.Button, { variant: "contained", disableElevation: true, onClick: function () { go(cur + 1); }, endIcon: icon("fwd") },
+                      cur === LAST - 1 && STEPS[LAST].quiz ? "К тесту" : "Дальше"))
+            )
+          ),
+          e(M.Paper, { variant: "outlined", sx: { mt: 2, py: 1.5, overflowX: "auto" } },
+            e(M.Stepper, { nonLinear: true, activeStep: cur, alternativeLabel: true, sx: { minWidth: STEPS.length * 98 } },
+              STEPS.map(function (st, i) {
+                return e(M.Step, { key: i, completed: i < cur },
+                  e(M.StepButton, { onClick: function () { go(i); } }, st.short));
+              })))
+        )
+      );
+    }
+
+    if (PAGE && PAGE.css) {
+      var st = document.createElement("style");
+      st.textContent = PAGE.css;
+      document.head.appendChild(st);
+    }
+    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? Lesson : Index));
+  }
+})();

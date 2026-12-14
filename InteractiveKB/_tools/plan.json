@@ -1,0 +1,4255 @@
+{
+ "title": ".NET по шагам",
+ "sub": "Темы собеседований как схемы: одна сцена, шаг за шагом",
+ "sections": [
+  {
+   "id": "csharp",
+   "dir": "01-csharp",
+   "name": "C# и платформа .NET",
+   "topics": [
+    {
+     "id": "runtime",
+     "dir": "01-runtime",
+     "name": "Компиляция и среда выполнения"
+    },
+    {
+     "id": "types",
+     "dir": "02-types",
+     "name": "Типы и значения"
+    },
+    {
+     "id": "strings",
+     "dir": "03-strings",
+     "name": "Строки и буферы"
+    },
+    {
+     "id": "memory",
+     "dir": "04-memory",
+     "name": "Память и сборка мусора"
+    },
+    {
+     "id": "oop",
+     "dir": "05-oop",
+     "name": "ООП"
+    },
+    {
+     "id": "generics-delegates",
+     "dir": "06-generics-delegates",
+     "name": "Обобщения, делегаты, события"
+    },
+    {
+     "id": "collections",
+     "dir": "07-collections",
+     "name": "Коллекции"
+    },
+    {
+     "id": "linq",
+     "dir": "08-linq",
+     "name": "LINQ и итераторы"
+    },
+    {
+     "id": "exceptions-language",
+     "dir": "09-exceptions-language",
+     "name": "Исключения и особенности языка"
+    }
+   ]
+  },
+  {
+   "id": "concurrency",
+   "dir": "02-concurrency",
+   "name": "Асинхронность и многопоточность",
+   "topics": [
+    {
+     "id": "threads",
+     "dir": "01-threads",
+     "name": "Потоки и пул"
+    },
+    {
+     "id": "async",
+     "dir": "02-async",
+     "name": "async/await и задачи"
+    },
+    {
+     "id": "sync",
+     "dir": "03-sync",
+     "name": "Синхронизация"
+    }
+   ]
+  },
+  {
+   "id": "aspnet",
+   "dir": "03-aspnet",
+   "name": "ASP.NET Core и веб-API",
+   "topics": [
+    {
+     "id": "pipeline",
+     "dir": "01-pipeline",
+     "name": "Конвейер запроса"
+    },
+    {
+     "id": "di-config",
+     "dir": "02-di-config",
+     "name": "DI и конфигурация"
+    },
+    {
+     "id": "http-api",
+     "dir": "03-http-api",
+     "name": "HTTP и контракт API"
+    },
+    {
+     "id": "security",
+     "dir": "04-security",
+     "name": "Безопасность"
+    },
+    {
+     "id": "load",
+     "dir": "05-load",
+     "name": "Исходящие вызовы, фон и нагрузка"
+    }
+   ]
+  },
+  {
+   "id": "data",
+   "dir": "04-data",
+   "name": "Базы данных и EF Core",
+   "topics": [
+    {
+     "id": "sql",
+     "dir": "01-sql",
+     "name": "SQL"
+    },
+    {
+     "id": "indexes",
+     "dir": "02-indexes",
+     "name": "Индексы и план запроса"
+    },
+    {
+     "id": "transactions",
+     "dir": "03-transactions",
+     "name": "Транзакции и изоляция"
+    },
+    {
+     "id": "schema-scale",
+     "dir": "04-schema-scale",
+     "name": "Схема, хранилища и масштабирование"
+    },
+    {
+     "id": "ef",
+     "dir": "05-ef",
+     "name": "EF Core и доступ к данным"
+    }
+   ]
+  },
+  {
+   "id": "architecture",
+   "dir": "05-architecture",
+   "name": "Архитектура и system design",
+   "topics": [
+    {
+     "id": "styles",
+     "dir": "01-styles",
+     "name": "Ход секции и стили архитектуры"
+    },
+    {
+     "id": "scale",
+     "dir": "02-scale",
+     "name": "Масштаб и надёжность"
+    },
+    {
+     "id": "data-patterns",
+     "dir": "03-data-patterns",
+     "name": "Данные между сервисами"
+    }
+   ]
+  },
+  {
+   "id": "integration",
+   "dir": "06-integration",
+   "name": "Интеграции и распределённые системы",
+   "topics": [
+    {
+     "id": "brokers",
+     "dir": "01-brokers",
+     "name": "Брокеры сообщений"
+    },
+    {
+     "id": "guarantees",
+     "dir": "02-guarantees",
+     "name": "Гарантии доставки"
+    },
+    {
+     "id": "resilience",
+     "dir": "03-resilience",
+     "name": "Устойчивость вызовов"
+    }
+   ]
+  },
+  {
+   "id": "algorithms",
+   "dir": "07-algorithms",
+   "name": "Алгоритмы и структуры данных",
+   "topics": [
+    {
+     "id": "techniques",
+     "dir": "01-techniques",
+     "name": "Приёмы"
+    },
+    {
+     "id": "structures",
+     "dir": "02-structures",
+     "name": "Структуры данных"
+    }
+   ]
+  },
+  {
+   "id": "live-coding",
+   "dir": "08-live-coding",
+   "name": "Live coding и ревью кода",
+   "topics": [
+    {
+     "id": "tasks",
+     "dir": "01-tasks",
+     "name": "Задачи на классы и конкурентность"
+    },
+    {
+     "id": "patterns",
+     "dir": "02-patterns",
+     "name": "Паттерны"
+    },
+    {
+     "id": "review",
+     "dir": "03-review",
+     "name": "Ревью кода"
+    }
+   ]
+  },
+  {
+   "id": "ops",
+   "dir": "09-ops",
+   "name": "Тесты, поставка и эксплуатация",
+   "topics": [
+    {
+     "id": "tests",
+     "dir": "01-tests",
+     "name": "Тесты"
+    },
+    {
+     "id": "delivery",
+     "dir": "02-delivery",
+     "name": "Контейнеры и поставка"
+    },
+    {
+     "id": "operations",
+     "dir": "03-operations",
+     "name": "Эксплуатация"
+    }
+   ]
+  },
+  {
+   "id": "routes",
+   "dir": "10-routes",
+   "name": "Маршруты и управленческие кейсы",
+   "topics": [
+    {
+     "id": "prep-routes",
+     "dir": "01-prep-routes",
+     "name": "Маршруты подготовки"
+    },
+    {
+     "id": "management",
+     "dir": "02-management",
+     "name": "Управленческие кейсы"
+    }
+   ]
+  }
+ ],
+ "pages": [
+  {
+   "slug": "il-jit",
+   "sec": "csharp",
+   "topic": "runtime",
+   "kind": "scene",
+   "title": "От C# до машинного кода",
+   "about": "Roslyn, IL, JIT и многоуровневая компиляция; чем отличаются ReadyToRun и Native AOT.",
+   "src": [
+    "1.1",
+    "1.1.1",
+    "1.1.2"
+   ],
+   "needs": [],
+   "prio": 25,
+   "confuse": [
+    "generics"
+   ]
+  },
+  {
+   "slug": "tiered-jit-aot",
+   "sec": "csharp",
+   "topic": "runtime",
+   "title": "Многоуровневая компиляция и Native AOT",
+   "about": "Уровни 0 и 1, оптимизация по профилю, холодный старт; JIT, ReadyToRun и Native AOT.",
+   "src": [
+    "1.1"
+   ],
+   "prio": 30,
+   "needs": [
+    "il-jit"
+   ],
+   "confuse": [
+    "il-jit"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "framework-to-net",
+   "sec": "csharp",
+   "topic": "runtime",
+   "title": ".NET Framework → современный .NET",
+   "about": "Различия платформ, чего больше нет и чем заменяют, порядок миграции.",
+   "src": [
+    "1.1"
+   ],
+   "prio": 30,
+   "needs": [
+    "il-jit"
+   ],
+   "confuse": [
+    "tiered-jit-aot"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "reflection",
+   "sec": "csharp",
+   "topic": "runtime",
+   "title": "Рефлексия и её замены",
+   "about": "Вызов по имени и его цена, атрибуты, деревья выражений, генераторы кода и Native AOT.",
+   "src": [
+    "1.12"
+   ],
+   "needs": [
+    "delegates"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "generics"
+   ]
+  },
+  {
+   "slug": "stack-heap",
+   "sec": "csharp",
+   "topic": "types",
+   "kind": "scene",
+   "title": "Стек и куча",
+   "about": "Кадры вызовов на стеке, объекты в куче и кто их освобождает.",
+   "src": [
+    "1.2.1"
+   ],
+   "needs": [],
+   "prio": 25,
+   "confuse": [
+    "value-vs-reference",
+    "object-allocation"
+   ]
+  },
+  {
+   "slug": "value-vs-reference",
+   "sec": "csharp",
+   "topic": "types",
+   "kind": "scene",
+   "title": "Значимые и ссылочные типы",
+   "about": "Что копируется при присваивании: значение или ссылка. Когда struct, когда class.",
+   "src": [
+    "1.2",
+    "1.2.2"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 51,
+   "confuse": [
+    "stack-heap",
+    "boxing",
+    "ref-and-copy"
+   ]
+  },
+  {
+   "slug": "boxing",
+   "sec": "csharp",
+   "topic": "types",
+   "kind": "scene",
+   "title": "Упаковка",
+   "about": "Как значение попадает в кучу при приведении к object или интерфейсу и где это происходит скрыто.",
+   "src": [
+    "1.2"
+   ],
+   "needs": [
+    "value-vs-reference"
+   ],
+   "prio": 0,
+   "confuse": [
+    "value-vs-reference"
+   ]
+  },
+  {
+   "slug": "ref-and-copy",
+   "sec": "csharp",
+   "topic": "types",
+   "kind": "scene",
+   "title": "ref и копирование объектов",
+   "about": "Передача переменной по ссылке; поверхностная и глубокая копия.",
+   "src": [
+    "1.2.3",
+    "1.2.4"
+   ],
+   "needs": [
+    "value-vs-reference"
+   ],
+   "prio": 36,
+   "confuse": [
+    "value-vs-reference"
+   ]
+  },
+  {
+   "slug": "type-casts",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "Приведение типов",
+   "about": "Вверх и вниз по иерархии, as и is, Parse и TryParse, распаковка; var, object и dynamic.",
+   "src": [
+    "1.3.4",
+    "1.3.8"
+   ],
+   "needs": [
+    "boxing"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "nullable",
+    "variance",
+    "double-decimal"
+   ]
+  },
+  {
+   "slug": "nullable",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "int? и string?",
+   "about": "Nullable<T> как структура и пометка string? для компилятора: операции с null, упаковка, оператор !.",
+   "src": [
+    "1.3.5"
+   ],
+   "needs": [
+    "value-vs-reference",
+    "boxing"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "type-casts",
+    "sql-null"
+   ]
+  },
+  {
+   "slug": "enum-flags",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "enum и Flags",
+   "about": "Перечисление как набор битов: объединить, проверить, снять признак; почему нужны степени двойки.",
+   "src": [
+    "1.3.6"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "const-readonly"
+   ]
+  },
+  {
+   "slug": "const-readonly",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "const и readonly",
+   "about": "Константа компиляции подставляется в код потребителя; readonly защищает ссылку, а не объект.",
+   "src": [
+    "1.3.2"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "records",
+    "enum-flags"
+   ]
+  },
+  {
+   "slug": "records",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "record и неизменяемость",
+   "about": "Равенство по значению, with, неглубокая неизменяемость и record struct.",
+   "src": [
+    "1.3.12",
+    "1.3.11"
+   ],
+   "needs": [
+    "equals-hashcode"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "const-readonly"
+   ]
+  },
+  {
+   "slug": "double-decimal",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "double и decimal",
+   "about": "Почему 0,1 + 0,2 не равно 0,3: двоичное и десятичное представление, деление на ноль, чем считать деньги.",
+   "src": [
+    "1.3.7"
+   ],
+   "needs": [
+    "value-vs-reference"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "type-casts"
+   ]
+  },
+  {
+   "slug": "datetime",
+   "sec": "csharp",
+   "topic": "types",
+   "title": "DateTime и DateTimeOffset",
+   "about": "Тики и Kind, сравнение без учёта Kind, время со смещением, Stopwatch и TimeProvider.",
+   "src": [
+    "10.12"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "string-compare"
+   ]
+  },
+  {
+   "slug": "strings",
+   "sec": "csharp",
+   "topic": "strings",
+   "kind": "scene",
+   "title": "Строки: неизменяемость и StringBuilder",
+   "about": "Почему склейка в цикле стоит O(n²), как работает буфер и интернирование.",
+   "src": [
+    "1.4.1"
+   ],
+   "needs": [
+    "value-vs-reference"
+   ],
+   "prio": 51,
+   "confuse": [
+    "string-compare",
+    "span-arraypool"
+   ]
+  },
+  {
+   "slug": "string-compare",
+   "sec": "csharp",
+   "topic": "strings",
+   "title": "Сравнение строк и культура",
+   "about": "Порядковое сравнение и сравнение по культуре, ловушка турецкой i, словарь без учёта регистра.",
+   "src": [
+    "1.4"
+   ],
+   "needs": [
+    "strings"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "equals-hashcode",
+    "strings",
+    "datetime"
+   ]
+  },
+  {
+   "slug": "span-arraypool",
+   "sec": "csharp",
+   "topic": "strings",
+   "kind": "scene",
+   "title": "Span и ArrayPool",
+   "about": "Окно в чужую память без копий и аренда массивов вместо аллокаций.",
+   "src": [
+    "1.4"
+   ],
+   "needs": [
+    "strings",
+    "stack-heap"
+   ],
+   "prio": 0,
+   "confuse": [
+    "strings"
+   ]
+  },
+  {
+   "slug": "object-allocation",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Что происходит при new",
+   "about": "Размер, сдвиг указателя в поколении 0, обнуление, конструктор.",
+   "src": [
+    "1.5.1"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 25,
+   "confuse": [
+    "stack-heap",
+    "ctor-order"
+   ]
+  },
+  {
+   "slug": "gc-mark-compact",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Сборщик мусора: корни, пометка, уплотнение",
+   "about": "Как сборщик понимает, что объект жив, и почему циклы ему не мешают.",
+   "src": [
+    "1.5.2"
+   ],
+   "needs": [
+    "object-allocation"
+   ],
+   "prio": 25,
+   "confuse": [
+    "gc-generations"
+   ]
+  },
+  {
+   "slug": "gc-generations",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Поколения сборки мусора",
+   "about": "Поколения 0, 1, 2: кто выжил, тот переезжает; когда запускается сборка.",
+   "src": [
+    "1.5",
+    "1.5.3"
+   ],
+   "needs": [
+    "gc-mark-compact"
+   ],
+   "prio": 32,
+   "confuse": [
+    "loh",
+    "gc-mark-compact",
+    "gc-modes"
+   ]
+  },
+  {
+   "slug": "loh",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Куча больших объектов",
+   "about": "Объекты от 85 000 байт, фрагментация и чем это грозит.",
+   "src": [
+    "1.5.4"
+   ],
+   "needs": [
+    "gc-generations"
+   ],
+   "prio": 25,
+   "confuse": [
+    "gc-generations"
+   ]
+  },
+  {
+   "slug": "gc-modes",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Server GC и Workstation GC",
+   "about": "Одна куча или куча на ядро; фоновая сборка; поведение в контейнере.",
+   "src": [
+    "1.5.5"
+   ],
+   "needs": [
+    "gc-generations"
+   ],
+   "prio": 25,
+   "confuse": [
+    "gc-generations"
+   ]
+  },
+  {
+   "slug": "dispose",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "IDisposable и using",
+   "about": "Освобождение ресурса в известный момент и шаблон Dispose.",
+   "src": [
+    "1.6.1"
+   ],
+   "needs": [
+    "gc-mark-compact"
+   ],
+   "prio": 47,
+   "confuse": [
+    "finalizer",
+    "memory-leaks"
+   ]
+  },
+  {
+   "slug": "finalizer",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Финализатор",
+   "about": "Очередь финализации и почему объект с финализатором живёт на сборку дольше.",
+   "src": [
+    "1.6.2"
+   ],
+   "needs": [
+    "dispose",
+    "gc-generations"
+   ],
+   "prio": 25,
+   "confuse": [
+    "dispose"
+   ]
+  },
+  {
+   "slug": "memory-leaks",
+   "sec": "csharp",
+   "topic": "memory",
+   "kind": "scene",
+   "title": "Утечки памяти и OutOfMemory",
+   "about": "Утечка как путь от корня: статика, события, кэш. Как искать по дампу.",
+   "src": [
+    "1.6",
+    "1.6.3",
+    "1.6.4"
+   ],
+   "needs": [
+    "gc-mark-compact"
+   ],
+   "prio": 28,
+   "confuse": [
+    "dispose"
+   ]
+  },
+  {
+   "slug": "oop-cards",
+   "sec": "csharp",
+   "topic": "oop",
+   "kind": "cards",
+   "title": "ООП и принципы",
+   "about": "Полиморфизм, инкапсуляция, модификаторы доступа, SOLID, LSP, DRY/KISS/YAGNI.",
+   "src": [
+    "10.1",
+    "10.2",
+    "10.7",
+    "10.8",
+    "10.9",
+    "10.10",
+    "10.11",
+    "10.13"
+   ],
+   "needs": [
+    "virtual-dispatch"
+   ],
+   "prio": 58
+  },
+  {
+   "slug": "virtual-dispatch",
+   "sec": "csharp",
+   "topic": "oop",
+   "kind": "scene",
+   "title": "Наследование и виртуальный вызов",
+   "about": "Таблица методов, слот override и чем new отличается от override.",
+   "src": [
+    "10.3",
+    "10.4"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 25,
+   "confuse": [
+    "abstract-vs-interface",
+    "ef-inheritance",
+    "lsp"
+   ]
+  },
+  {
+   "slug": "abstract-vs-interface",
+   "sec": "csharp",
+   "topic": "oop",
+   "kind": "scene",
+   "title": "Абстрактный класс и интерфейс",
+   "about": "Что может быть в интерфейсе, методы по умолчанию и когда что выбирать.",
+   "src": [
+    "10.5",
+    "10.6"
+   ],
+   "needs": [
+    "virtual-dispatch"
+   ],
+   "prio": 32,
+   "confuse": [
+    "virtual-dispatch",
+    "access-modifiers"
+   ]
+  },
+  {
+   "slug": "ctor-order",
+   "sec": "csharp",
+   "topic": "oop",
+   "title": "Порядок инициализации объекта",
+   "about": "Что выведет new Derived(): статические конструкторы, инициализаторы полей, тела конструкторов и виртуальный вызов из конструктора.",
+   "src": [
+    "1.3.3",
+    "1.3.1"
+   ],
+   "needs": [
+    "virtual-dispatch"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "object-allocation"
+   ]
+  },
+  {
+   "slug": "access-modifiers",
+   "sec": "csharp",
+   "topic": "oop",
+   "title": "Модификаторы доступа",
+   "about": "Кто видит член: тип, наследники, сборка; чем protected internal отличается от private protected.",
+   "src": [
+    "10.7"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "abstract-vs-interface"
+   ]
+  },
+  {
+   "slug": "lsp",
+   "sec": "csharp",
+   "topic": "oop",
+   "title": "Принцип подстановки Лисков",
+   "about": "Квадрат и прямоугольник, массив как IList: наследник не требует больше и не обещает меньше.",
+   "src": [
+    "10.8"
+   ],
+   "needs": [
+    "virtual-dispatch"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "virtual-dispatch"
+   ]
+  },
+  {
+   "slug": "generics",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "kind": "scene",
+   "title": "Обобщения под капотом",
+   "about": "Своя версия кода на каждый значимый тип и одна общая на ссылочные.",
+   "src": [
+    "1.7",
+    "1.7.1",
+    "1.7.2"
+   ],
+   "needs": [
+    "value-vs-reference",
+    "il-jit"
+   ],
+   "prio": 32,
+   "confuse": [
+    "variance",
+    "reflection",
+    "il-jit"
+   ]
+  },
+  {
+   "slug": "variance",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "kind": "scene",
+   "title": "Ковариантность и контравариантность",
+   "about": "Куда можно передать IEnumerable<Кошка> и почему массивы небезопасны.",
+   "src": [
+    "1.7.3"
+   ],
+   "needs": [
+    "generics"
+   ],
+   "prio": 25,
+   "confuse": [
+    "generics",
+    "type-casts"
+   ]
+  },
+  {
+   "slug": "delegates",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "kind": "scene",
+   "title": "Делегаты",
+   "about": "Объект с целью и методом, многоадресная цепочка вызовов.",
+   "src": [
+    "1.9.1"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 65,
+   "confuse": [
+    "events",
+    "closures"
+   ]
+  },
+  {
+   "slug": "closures",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "kind": "scene",
+   "title": "Лямбды и замыкания",
+   "about": "Скрытый класс компилятора и захват переменной, а не значения.",
+   "src": [
+    "1.9",
+    "1.9.2"
+   ],
+   "needs": [
+    "delegates"
+   ],
+   "prio": 32,
+   "confuse": [
+    "delegates"
+   ]
+  },
+  {
+   "slug": "events",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "kind": "scene",
+   "title": "События и утечка через подписку",
+   "about": "Делегат с ограниченным доступом; подписка держит подписчика живым.",
+   "src": [
+    "1.9.3"
+   ],
+   "needs": [
+    "delegates",
+    "memory-leaks"
+   ],
+   "prio": 32,
+   "confuse": [
+    "delegates"
+   ]
+  },
+  {
+   "slug": "extension-methods",
+   "sec": "csharp",
+   "topic": "generics-delegates",
+   "title": "Методы расширения",
+   "about": "Статический метод с this: вызов на null, приоритет собственного метода, LINQ.",
+   "src": [
+    "1.3.10"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "decorator-adapter"
+   ]
+  },
+  {
+   "slug": "collections-family",
+   "sec": "csharp",
+   "topic": "collections",
+   "title": "Семейство коллекций",
+   "about": "IEnumerable, ICollection, IList и четыре семейства по устройству; переключатель главной операции.",
+   "src": [
+    "1.8.1",
+    "1.8.2"
+   ],
+   "prio": 45,
+   "needs": [
+    "list-array",
+    "dictionary"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "big-o"
+   ]
+  },
+  {
+   "slug": "list-array",
+   "sec": "csharp",
+   "topic": "collections",
+   "kind": "scene",
+   "title": "Массив и List",
+   "about": "Элементы подряд в памяти, рост вдвое с копированием, сдвиг хвоста.",
+   "src": [
+    "1.8.3",
+    "6.2.1"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 47,
+   "confuse": [
+    "linked-list"
+   ]
+  },
+  {
+   "slug": "linked-list",
+   "sec": "csharp",
+   "topic": "collections",
+   "kind": "scene",
+   "title": "LinkedList против List",
+   "about": "Узлы со ссылками: вставка O(1), но каждый шаг — промах кэша.",
+   "src": [
+    "6.4.1"
+   ],
+   "needs": [
+    "list-array"
+   ],
+   "prio": 25,
+   "confuse": [
+    "list-array"
+   ]
+  },
+  {
+   "slug": "dictionary",
+   "sec": "csharp",
+   "topic": "collections",
+   "kind": "scene",
+   "title": "Dictionary изнутри",
+   "about": "Корзины и записи, коллизии, поиск хеш → корзина → Equals, рост.",
+   "src": [
+    "1.8",
+    "1.8.4",
+    "6.2.2"
+   ],
+   "needs": [
+    "list-array"
+   ],
+   "prio": 47,
+   "confuse": [
+    "equals-hashcode",
+    "hashmap-trick"
+   ]
+  },
+  {
+   "slug": "equals-hashcode",
+   "sec": "csharp",
+   "topic": "collections",
+   "kind": "scene",
+   "title": "Equals и GetHashCode",
+   "about": "Договор равенства и как его нарушение «теряет» ключ в словаре.",
+   "src": [
+    "1.8.5",
+    "1.8.6"
+   ],
+   "needs": [
+    "dictionary"
+   ],
+   "prio": 25,
+   "confuse": [
+    "string-compare",
+    "dictionary"
+   ]
+  },
+  {
+   "slug": "collections-cheatsheet",
+   "sec": "csharp",
+   "topic": "collections",
+   "kind": "sheet",
+   "title": "Коллекции, операторы LINQ и сложность",
+   "about": "Что выбрать по цене операций; First и Single; All и Any; шкала O-большого.",
+   "src": [
+    "1.8.1",
+    "1.8.2",
+    "1.10.5",
+    "1.10.6",
+    "6.1",
+    "6.1.1"
+   ],
+   "needs": [
+    "dictionary",
+    "list-array"
+   ],
+   "prio": 47
+  },
+  {
+   "slug": "linq-deferred",
+   "sec": "csharp",
+   "topic": "linq",
+   "kind": "scene",
+   "title": "LINQ: отложенное выполнение",
+   "about": "Запрос — это описание; элементы тянутся по одному при перечислении.",
+   "src": [
+    "1.10",
+    "1.10.1",
+    "1.10.7"
+   ],
+   "needs": [
+    "delegates"
+   ],
+   "prio": 51,
+   "confuse": [
+    "iqueryable"
+   ]
+  },
+  {
+   "slug": "iterator-yield",
+   "sec": "csharp",
+   "topic": "linq",
+   "kind": "scene",
+   "title": "yield и foreach",
+   "about": "Итератор как конечный автомат; во что раскрывается foreach.",
+   "src": [
+    "1.10.3",
+    "1.10.4"
+   ],
+   "needs": [
+    "linq-deferred"
+   ],
+   "prio": 25,
+   "confuse": [
+    "foreach-lowering"
+   ]
+  },
+  {
+   "slug": "foreach-lowering",
+   "sec": "csharp",
+   "topic": "linq",
+   "title": "Что стоит за foreach",
+   "about": "GetEnumerator, MoveNext, Current и Dispose; изменение коллекции в цикле; await foreach.",
+   "src": [
+    "1.10.4"
+   ],
+   "needs": [
+    "iterator-yield"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "iterator-yield"
+   ]
+  },
+  {
+   "slug": "iqueryable",
+   "sec": "csharp",
+   "topic": "linq",
+   "kind": "scene",
+   "title": "IEnumerable или IQueryable",
+   "about": "Одна лямбда: делегат выполняется в процессе, дерево выражений становится SQL.",
+   "src": [
+    "1.10.2",
+    "1.10.8"
+   ],
+   "needs": [
+    "linq-deferred"
+   ],
+   "prio": 51,
+   "confuse": [
+    "linq-deferred"
+   ]
+  },
+  {
+   "slug": "exceptions",
+   "sec": "csharp",
+   "topic": "exceptions-language",
+   "kind": "scene",
+   "title": "Исключения: размотка стека",
+   "about": "Поиск catch по кадрам, фильтр when, finally, throw против throw ex.",
+   "src": [
+    "1.11",
+    "1.11.1",
+    "1.11.2",
+    "1.11.3",
+    "1.11.4"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 28,
+   "confuse": [
+    "finally-throw"
+   ]
+  },
+  {
+   "slug": "finally-throw",
+   "sec": "csharp",
+   "topic": "exceptions-language",
+   "title": "finally, throw и переполнение стека",
+   "about": "Через finally проходит любой выход из try; throw сохраняет стек, throw ex обрезает; StackOverflowException не перехватить.",
+   "src": [
+    "1.11.2",
+    "1.11.3",
+    "1.11.4"
+   ],
+   "needs": [
+    "exceptions"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "exceptions"
+   ]
+  },
+  {
+   "slug": "language-features",
+   "sec": "csharp",
+   "topic": "exceptions-language",
+   "kind": "cards",
+   "title": "Возможности языка",
+   "about": "static, const и readonly, record, nullable, enum, sealed, методы расширения, рефлексия, partial.",
+   "src": [
+    "1.3",
+    "1.3.1",
+    "1.3.2",
+    "1.3.3",
+    "1.3.4",
+    "1.3.5",
+    "1.3.6",
+    "1.3.7",
+    "1.3.8",
+    "1.3.9",
+    "1.3.10",
+    "1.3.11",
+    "1.3.12",
+    "1.12",
+    "1.12.1",
+    "1.12.2"
+   ],
+   "needs": [],
+   "prio": 32
+  },
+  {
+   "slug": "misc-cards",
+   "sec": "csharp",
+   "topic": "exceptions-language",
+   "kind": "cards",
+   "title": "Разное: DateTime, Git, Linux",
+   "about": "Работа со временем, ветки и слияния, команды диагностики.",
+   "src": [
+    "10.12",
+    "10.14",
+    "8.6.1"
+   ],
+   "needs": [],
+   "prio": 28
+  },
+  {
+   "slug": "process-thread",
+   "sec": "concurrency",
+   "topic": "threads",
+   "kind": "scene",
+   "title": "Процесс и поток",
+   "about": "Общая память процесса, свой стек у потока, цена переключения.",
+   "src": [
+    "1.14.1"
+   ],
+   "needs": [
+    "stack-heap"
+   ],
+   "prio": 25,
+   "confuse": [
+    "threadpool"
+   ]
+  },
+  {
+   "slug": "threadpool",
+   "sec": "concurrency",
+   "topic": "threads",
+   "kind": "scene",
+   "title": "Пул потоков",
+   "about": "Очередь задач, рабочие потоки и как пул добавляет новые.",
+   "src": [
+    "1.14.2",
+    "1.14.6"
+   ],
+   "needs": [
+    "process-thread"
+   ],
+   "prio": 28,
+   "confuse": [
+    "process-thread",
+    "cpu-io-bound"
+   ]
+  },
+  {
+   "slug": "cpu-io-bound",
+   "sec": "concurrency",
+   "topic": "threads",
+   "kind": "scene",
+   "title": "CPU-bound и IO-bound",
+   "about": "Когда поток занят работой, а когда просто ждёт; параллельность против асинхронности.",
+   "src": [
+    "1.14.3",
+    "1.14.4",
+    "1.14.5"
+   ],
+   "needs": [
+    "threadpool"
+   ],
+   "prio": 28,
+   "confuse": [
+    "threadpool",
+    "sync-vs-async"
+   ]
+  },
+  {
+   "slug": "pool-starvation",
+   "sec": "concurrency",
+   "topic": "threads",
+   "kind": "scene",
+   "title": "Голодание пула потоков",
+   "about": "Блокировка на .Result: потоки стоят, продолжениям негде выполниться.",
+   "src": [
+    "1.14",
+    "1.14.7"
+   ],
+   "needs": [
+    "threadpool",
+    "async-state-machine"
+   ],
+   "prio": 25,
+   "confuse": [
+    "connection-pool"
+   ]
+  },
+  {
+   "slug": "task",
+   "sec": "concurrency",
+   "topic": "async",
+   "kind": "scene",
+   "title": "Task",
+   "about": "Обещание результата, а не поток: состояния, результат, исключение.",
+   "src": [
+    "1.13.2"
+   ],
+   "needs": [
+    "threadpool"
+   ],
+   "prio": 54,
+   "confuse": [
+    "async-state-machine"
+   ]
+  },
+  {
+   "slug": "async-state-machine",
+   "sec": "concurrency",
+   "topic": "async",
+   "kind": "scene",
+   "title": "async/await: конечный автомат",
+   "about": "Что происходит на await: состояние в автомат, поток в пул, продолжение.",
+   "src": [
+    "1.13",
+    "1.13.1",
+    "1.13.3"
+   ],
+   "needs": [
+    "task",
+    "cpu-io-bound"
+   ],
+   "prio": 58,
+   "confuse": [
+    "task",
+    "state-machine",
+    "sync-context"
+   ]
+  },
+  {
+   "slug": "sync-context",
+   "sec": "concurrency",
+   "topic": "async",
+   "kind": "scene",
+   "title": "Контекст синхронизации и ConfigureAwait",
+   "about": "Куда возвращается продолжение и откуда взаимная блокировка на .Result.",
+   "src": [
+    "1.13.4"
+   ],
+   "needs": [
+    "async-state-machine"
+   ],
+   "prio": 36,
+   "confuse": [
+    "async-state-machine"
+   ]
+  },
+  {
+   "slug": "cancellation",
+   "sec": "concurrency",
+   "topic": "async",
+   "kind": "scene",
+   "title": "CancellationToken",
+   "about": "Кооперативная отмена: флаг идёт вглубь цепочки, операции проверяют сами.",
+   "src": [
+    "1.13.5"
+   ],
+   "needs": [
+    "async-state-machine"
+   ],
+   "prio": 25,
+   "confuse": [
+    "timeouts-retries"
+   ]
+  },
+  {
+   "slug": "async-void",
+   "sec": "concurrency",
+   "topic": "async",
+   "kind": "scene",
+   "title": "async void против async Task",
+   "about": "Почему исключение из async void роняет процесс и его нельзя дождаться.",
+   "src": [
+    "1.14.8"
+   ],
+   "needs": [
+    "async-state-machine",
+    "exceptions"
+   ],
+   "prio": 25,
+   "confuse": [
+    "task-exceptions",
+    "review-before-after"
+   ]
+  },
+  {
+   "slug": "task-exceptions",
+   "sec": "concurrency",
+   "topic": "async",
+   "title": "Исключения в задачах",
+   "about": "await WhenAll бросает одно исключение, .Result оборачивает в AggregateException, TaskCompletionSource и флаг продолжений.",
+   "src": [
+    "1.14"
+   ],
+   "needs": [
+    "task"
+   ],
+   "prio": 34,
+   "kind": "scene",
+   "confuse": [
+    "async-void"
+   ]
+  },
+  {
+   "slug": "race-condition",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "Состояние гонки",
+   "about": "Два потока теряют инкремент: чтение, изменение, запись вперемешку.",
+   "src": [
+    "1.15",
+    "1.15.1",
+    "7.3.1"
+   ],
+   "needs": [
+    "process-thread"
+   ],
+   "prio": 62,
+   "confuse": [
+    "deadlock",
+    "lost-update"
+   ]
+  },
+  {
+   "slug": "lock-monitor",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "lock и Monitor",
+   "about": "Один поток в критической секции; почему внутри нельзя await.",
+   "src": [
+    "1.15.2",
+    "1.15.8"
+   ],
+   "needs": [
+    "race-condition"
+   ],
+   "prio": 51,
+   "confuse": [
+    "semaphore",
+    "interlocked",
+    "distributed-lock",
+    "thread-safe-class"
+   ]
+  },
+  {
+   "slug": "interlocked",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "Interlocked",
+   "about": "Атомарные операции и CompareExchange как основа кода без блокировок.",
+   "src": [
+    "1.15.4"
+   ],
+   "needs": [
+    "race-condition"
+   ],
+   "prio": 28,
+   "confuse": [
+    "lock-monitor"
+   ]
+  },
+  {
+   "slug": "semaphore",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "SemaphoreSlim",
+   "about": "Счётчик разрешений и асинхронное ожидание без блокировки потока.",
+   "src": [
+    "1.15.5"
+   ],
+   "needs": [
+    "lock-monitor",
+    "async-state-machine"
+   ],
+   "prio": 47,
+   "confuse": [
+    "lock-monitor",
+    "signals",
+    "throttled-parallel"
+   ]
+  },
+  {
+   "slug": "signals",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "Сигналы между потоками",
+   "about": "AutoResetEvent пропускает одного, ManualResetEvent — всех; карта примитивов.",
+   "src": [
+    "1.15.3",
+    "1.15.6"
+   ],
+   "needs": [
+    "lock-monitor"
+   ],
+   "prio": 43,
+   "confuse": [
+    "semaphore"
+   ]
+  },
+  {
+   "slug": "deadlock",
+   "sec": "concurrency",
+   "topic": "sync",
+   "kind": "scene",
+   "title": "Взаимная блокировка",
+   "about": "Цикл ожидания A↔B, четыре условия и порядок захвата как лекарство.",
+   "src": [
+    "1.15.7"
+   ],
+   "needs": [
+    "lock-monitor"
+   ],
+   "prio": 36,
+   "confuse": [
+    "race-condition"
+   ]
+  },
+  {
+   "slug": "request-path",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "kind": "scene",
+   "title": "Путь HTTP-запроса",
+   "about": "DNS, TCP, TLS, балансировщик, Kestrel, конвейер, обработчик и обратно.",
+   "src": [
+    "2.1.1"
+   ],
+   "needs": [],
+   "prio": 25,
+   "confuse": [
+    "middleware"
+   ]
+  },
+  {
+   "slug": "middleware",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "kind": "scene",
+   "title": "Конвейер middleware",
+   "about": "Порядок звеньев, код до и после next, короткое замыкание, обработка ошибок.",
+   "src": [
+    "2.1",
+    "2.1.2"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 43,
+   "confuse": [
+    "filters",
+    "decorator-adapter",
+    "request-path",
+    "chain-of-responsibility"
+   ]
+  },
+  {
+   "slug": "filters",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "kind": "scene",
+   "title": "Фильтры MVC против middleware",
+   "about": "Пять видов фильтров вокруг действия и что видит каждый слой.",
+   "src": [
+    "2.1.3"
+   ],
+   "needs": [
+    "middleware"
+   ],
+   "prio": 25,
+   "confuse": [
+    "middleware"
+   ]
+  },
+  {
+   "slug": "pipeline-errors",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "title": "Ошибки в конвейере запроса",
+   "about": "Обработчик исключений первым, IExceptionHandler, ProblemDetails, HasStarted, что возвращать.",
+   "src": [
+    "2.1"
+   ],
+   "prio": 45,
+   "needs": [
+    "middleware"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "http-status-codes",
+    "validation"
+   ]
+  },
+  {
+   "slug": "routing-binding",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "kind": "scene",
+   "title": "Маршрутизация, привязка и проверка модели",
+   "about": "От адреса до параметров действия; жизненный цикл контроллера; overposting.",
+   "src": [
+    "2.2",
+    "2.2.1",
+    "2.2.2",
+    "2.2.3",
+    "2.2.4",
+    "2.3.6"
+   ],
+   "needs": [
+    "middleware"
+   ],
+   "prio": 32,
+   "confuse": [
+    "validation"
+   ]
+  },
+  {
+   "slug": "validation",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "title": "Проверка запроса: формат и бизнес-правила",
+   "about": "Формат проверяется на границе до действия, бизнес-правила — в сервисе; какие коды возвращать.",
+   "src": [
+    "2.2.4",
+    "2.2.3"
+   ],
+   "needs": [
+    "routing-binding"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "routing-binding",
+    "pipeline-errors"
+   ]
+  },
+  {
+   "slug": "controller-lifecycle",
+   "sec": "aspnet",
+   "topic": "pipeline",
+   "title": "Жизненный цикл контроллера",
+   "about": "Контроллер создаётся на каждый запрос: почему поле не хранит состояние и где держать общее.",
+   "src": [
+    "2.3.6"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "di-lifetimes"
+   ]
+  },
+  {
+   "slug": "di-lifetimes",
+   "sec": "aspnet",
+   "topic": "di-config",
+   "kind": "scene",
+   "title": "DI: времена жизни и захваченная зависимость",
+   "about": "Singleton, Scoped и Transient на одной схеме: кто сколько живёт и что ломается, когда синглтон держит DbContext.",
+   "src": [
+    "2.3",
+    "2.3.1",
+    "2.3.2",
+    "2.3.3",
+    "2.3.4",
+    "2.3.5",
+    "2.3.7"
+   ],
+   "needs": [
+    "middleware"
+   ],
+   "prio": 32,
+   "confuse": [
+    "factory",
+    "singleton",
+    "options-config",
+    "controller-lifecycle"
+   ]
+  },
+  {
+   "slug": "singleton",
+   "sec": "aspnet",
+   "topic": "di-config",
+   "title": "Singleton",
+   "about": "Один экземпляр на приложение: гонка наивной реализации, Lazy<T> и регистрация в контейнере.",
+   "src": [
+    "2.3.4"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "di-lifetimes"
+   ]
+  },
+  {
+   "slug": "options-config",
+   "sec": "aspnet",
+   "topic": "di-config",
+   "kind": "scene",
+   "title": "Конфигурация и опции",
+   "about": "Слои источников и три интерфейса: IOptions, Snapshot, Monitor.",
+   "src": [
+    "2.4"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 0,
+   "confuse": [
+    "di-lifetimes"
+   ]
+  },
+  {
+   "slug": "http-api-cheatsheet",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "kind": "sheet",
+   "title": "HTTP API: методы, коды, REST, версии",
+   "about": "Идемпотентность методов, коды ответа, принципы REST, OpenAPI, GraphQL, cookie.",
+   "src": [
+    "2.5",
+    "2.5.1",
+    "2.5.2",
+    "2.5.3",
+    "2.5.4",
+    "2.5.5",
+    "2.5.6",
+    "2.5.7",
+    "2.6.2"
+   ],
+   "needs": [],
+   "prio": 39
+  },
+  {
+   "slug": "rest-principles",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "title": "Принципы REST",
+   "about": "Ресурсы, методы и коды, сервер без состояния клиента и признаки «не REST».",
+   "src": [
+    "2.5.2"
+   ],
+   "needs": [
+    "http-api-cheatsheet"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "graphql"
+   ]
+  },
+  {
+   "slug": "http-verbs-retry",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "title": "POST, PUT, PATCH и повтор запроса",
+   "about": "Что создаёт, что заменяет, что меняет частично и какой запрос можно безопасно повторить после таймаута.",
+   "src": [
+    "2.5.3"
+   ],
+   "needs": [
+    "idempotency"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "idempotency"
+   ]
+  },
+  {
+   "slug": "http-status-codes",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "title": "Коды ответа HTTP",
+   "about": "Классы кодов, пары 401/403, 400/422, 502/504 и когда запрос стоит повторять.",
+   "src": [
+    "2.5.5"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "pipeline-errors"
+   ]
+  },
+  {
+   "slug": "openapi",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "title": "OpenAPI и Swagger",
+   "about": "Документ из кода как единый контракт: страница для людей, генерация клиентов, проверка совместимости.",
+   "src": [
+    "2.5.6"
+   ],
+   "needs": [
+    "http-api-cheatsheet"
+   ],
+   "prio": 26,
+   "kind": "scene",
+   "confuse": [
+    "graphql"
+   ]
+  },
+  {
+   "slug": "graphql",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "title": "GraphQL",
+   "about": "Что решает по сравнению с REST и чем за это платят на сервере: N+1, дорогие запросы, кэш, ошибки с кодом 200.",
+   "src": [
+    "2.5.7"
+   ],
+   "needs": [
+    "http-api-cheatsheet"
+   ],
+   "prio": 28,
+   "kind": "scene",
+   "confuse": [
+    "rest-principles",
+    "openapi"
+   ]
+  },
+  {
+   "slug": "grpc",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "kind": "scene",
+   "title": "gRPC",
+   "about": "HTTP/2, Protobuf, четыре вида вызовов, срок вызова и совместимость по номерам полей.",
+   "src": [
+    "2.11",
+    "2.11.1"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 28,
+   "confuse": [
+    "websocket-signalr"
+   ]
+  },
+  {
+   "slug": "websocket-signalr",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "kind": "scene",
+   "title": "WebSocket и SignalR",
+   "about": "Upgrade и код 101; запасные транспорты SignalR; несколько экземпляров.",
+   "src": [
+    "2.11.2",
+    "2.11.3"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 28,
+   "confuse": [
+    "grpc"
+   ]
+  },
+  {
+   "slug": "auth-jwt",
+   "sec": "aspnet",
+   "topic": "security",
+   "kind": "scene",
+   "title": "Аутентификация, авторизация и JWT",
+   "about": "Вход, токен, проверки подписи и срока; 401 против 403; токен обновления.",
+   "src": [
+    "2.6",
+    "2.6.1",
+    "2.6.3"
+   ],
+   "needs": [
+    "middleware"
+   ],
+   "prio": 32,
+   "confuse": [
+    "cookie-storage",
+    "cors",
+    "tls"
+   ]
+  },
+  {
+   "slug": "cookie-storage",
+   "sec": "aspnet",
+   "topic": "security",
+   "title": "Cookie и Web Storage",
+   "about": "Cookie браузер отправляет сам, Web Storage видит только скрипт: HttpOnly, Secure, SameSite и где хранить токен.",
+   "src": [
+    "2.6.2"
+   ],
+   "needs": [
+    "auth-jwt"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "auth-jwt"
+   ]
+  },
+  {
+   "slug": "cors",
+   "sec": "aspnet",
+   "topic": "security",
+   "kind": "scene",
+   "title": "CORS",
+   "about": "Что делает браузер: источник, предварительный запрос, заголовки ответа.",
+   "src": [
+    "8.9.2"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 25,
+   "confuse": [
+    "auth-jwt"
+   ]
+  },
+  {
+   "slug": "tls",
+   "sec": "aspnet",
+   "topic": "security",
+   "kind": "scene",
+   "title": "HTTPS и рукопожатие TLS",
+   "about": "Сертификат, обмен ключами и что именно защищено.",
+   "src": [
+    "8.9.1"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 25,
+   "confuse": [
+    "auth-jwt"
+   ]
+  },
+  {
+   "slug": "security-cheatsheet",
+   "sec": "aspnet",
+   "topic": "security",
+   "kind": "sheet",
+   "title": "Безопасность в разработке",
+   "about": "OWASP Top 10, секреты, внедрение, контроль доступа, минимальные права.",
+   "src": [
+    "8.9",
+    "8.9.3"
+   ],
+   "needs": [],
+   "prio": 28
+  },
+  {
+   "slug": "httpclient",
+   "sec": "aspnet",
+   "topic": "load",
+   "kind": "scene",
+   "title": "HttpClient и пул соединений",
+   "about": "Клиент на вызов исчерпывает порты, вечный клиент не видит DNS; что делает фабрика.",
+   "src": [
+    "2.7",
+    "2.7.1"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 25,
+   "confuse": [
+    "connection-pool"
+   ]
+  },
+  {
+   "slug": "background-service",
+   "sec": "aspnet",
+   "topic": "load",
+   "kind": "scene",
+   "title": "Фоновая служба",
+   "about": "ExecuteAsync, своя область на единицу работы, корректная остановка.",
+   "src": [
+    "2.8",
+    "2.8.1"
+   ],
+   "needs": [
+    "di-lifetimes",
+    "cancellation"
+   ],
+   "prio": 25,
+   "confuse": [
+    "channels"
+   ]
+  },
+  {
+   "slug": "caching",
+   "sec": "aspnet",
+   "topic": "load",
+   "kind": "scene",
+   "title": "Кэш в приложении",
+   "about": "Память процесса, общий Redis, HybridCache; лавина при промахе.",
+   "src": [
+    "2.9",
+    "2.9.1",
+    "2.9.2"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 28,
+   "confuse": [
+    "redis",
+    "lru-cache",
+    "single-flight"
+   ]
+  },
+  {
+   "slug": "cache-keys",
+   "sec": "aspnet",
+   "topic": "load",
+   "title": "Ключ кэша и инвалидация",
+   "about": "Что входит в ключ, утечка между арендаторами, три способа инвалидации, что не кэшировать.",
+   "src": [
+    "2.9"
+   ],
+   "prio": 30,
+   "needs": [
+    "caching"
+   ],
+   "confuse": [
+    "caching"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "service-under-load",
+   "sec": "aspnet",
+   "topic": "load",
+   "kind": "scene",
+   "title": "Сервис под нагрузкой",
+   "about": "Растут очередь и p99 при свободном процессоре: как искать узкое место.",
+   "src": [
+    "2.10"
+   ],
+   "needs": [
+    "pool-starvation",
+    "middleware"
+   ],
+   "prio": 0,
+   "confuse": [
+    "rate-limiting"
+   ]
+  },
+  {
+   "slug": "rate-limiting",
+   "sec": "aspnet",
+   "topic": "load",
+   "kind": "scene",
+   "title": "Ограничитель частоты",
+   "about": "Маркерная корзина, фиксированное и скользящее окно, ответ 429.",
+   "src": [
+    "2.10"
+   ],
+   "needs": [
+    "middleware"
+   ],
+   "prio": 0,
+   "confuse": [
+    "circuit-breaker",
+    "service-under-load"
+   ]
+  },
+  {
+   "slug": "sql-order",
+   "sec": "data",
+   "topic": "sql",
+   "kind": "scene",
+   "title": "SQL: логический порядок выполнения",
+   "about": "FROM → WHERE → GROUP BY → HAVING → SELECT → ORDER BY и что из этого следует.",
+   "src": [
+    "3.1",
+    "3.1.2",
+    "3.1.3"
+   ],
+   "needs": [],
+   "prio": 28,
+   "confuse": [
+    "sql-joins"
+   ]
+  },
+  {
+   "slug": "sql-joins",
+   "sec": "data",
+   "topic": "sql",
+   "kind": "scene",
+   "title": "Виды JOIN",
+   "about": "INNER, LEFT, FULL, CROSS на двух таблицах; ловушка LEFT JOIN с условием в WHERE.",
+   "src": [
+    "3.1.1"
+   ],
+   "needs": [
+    "sql-order"
+   ],
+   "prio": 25,
+   "confuse": [
+    "sql-order",
+    "window-functions",
+    "join-algorithms"
+   ]
+  },
+  {
+   "slug": "sql-null",
+   "sec": "data",
+   "topic": "sql",
+   "title": "NULL и трёхзначная логика",
+   "about": "Сравнение с NULL даёт «неизвестно»: почему = NULL, <> и NOT IN теряют строки и как это закрепить ограничением.",
+   "src": [
+    "3.1.4"
+   ],
+   "needs": [
+    "sql-order"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "nullable"
+   ]
+  },
+  {
+   "slug": "window-functions",
+   "sec": "data",
+   "topic": "sql",
+   "kind": "scene",
+   "title": "Оконные функции и CTE",
+   "about": "Значение по окну строк без схлопывания: нумерация, нарастающий итог.",
+   "src": [
+    "3.1.5",
+    "3.1.6"
+   ],
+   "needs": [
+    "sql-order"
+   ],
+   "prio": 25,
+   "confuse": [
+    "sql-joins"
+   ]
+  },
+  {
+   "slug": "btree-index",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "Индекс: B-дерево",
+   "about": "Спуск по дереву против полного просмотра; чем платят за индекс.",
+   "src": [
+    "3.3",
+    "3.3.1"
+   ],
+   "needs": [
+    "sql-order"
+   ],
+   "prio": 58,
+   "confuse": [
+    "clustered-index",
+    "binary-search",
+    "balanced-tree"
+   ]
+  },
+  {
+   "slug": "clustered-index",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "Кластерный индекс",
+   "about": "Строки в листьях дерева в SQL Server и куча с отдельными индексами в PostgreSQL.",
+   "src": [
+    "3.3.2"
+   ],
+   "needs": [
+    "btree-index"
+   ],
+   "prio": 25,
+   "confuse": [
+    "btree-index",
+    "composite-index"
+   ]
+  },
+  {
+   "slug": "composite-index",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "Составной и покрывающий индекс",
+   "about": "Правило левого префикса, селективность, чтение только из индекса.",
+   "src": [
+    "3.3.3",
+    "3.3.4"
+   ],
+   "needs": [
+    "btree-index"
+   ],
+   "prio": 28,
+   "confuse": [
+    "clustered-index"
+   ]
+  },
+  {
+   "slug": "query-plan",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "План запроса и медленный запрос",
+   "about": "Статистика, выбор плана, EXPLAIN ANALYZE и расхождение оценки с фактом.",
+   "src": [
+    "3.3.5",
+    "3.3.7",
+    "3.3.8"
+   ],
+   "needs": [
+    "composite-index"
+   ],
+   "prio": 36,
+   "confuse": [
+    "plan-nodes"
+   ]
+  },
+  {
+   "slug": "plan-nodes",
+   "sec": "data",
+   "topic": "indexes",
+   "title": "Узлы плана и статистика",
+   "about": "Seq Scan, Index Scan, Index Only Scan, Bitmap Scan; что хранит статистика; стоимость; чтение плана.",
+   "src": [
+    "3.3.5"
+   ],
+   "prio": 30,
+   "needs": [
+    "query-plan",
+    "btree-index"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "query-plan"
+   ]
+  },
+  {
+   "slug": "join-algorithms",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "Как база выполняет JOIN",
+   "about": "Вложенные циклы, хеш-соединение, слияние: когда какой.",
+   "src": [
+    "3.3.6"
+   ],
+   "needs": [
+    "query-plan",
+    "sql-joins"
+   ],
+   "prio": 25,
+   "confuse": [
+    "sql-joins"
+   ]
+  },
+  {
+   "slug": "isolation-levels",
+   "sec": "data",
+   "topic": "transactions",
+   "kind": "scene",
+   "title": "ACID и уровни изоляции",
+   "about": "Две транзакции на одной шкале: какие аномалии видны на каждом уровне.",
+   "src": [
+    "3.4",
+    "3.4.1",
+    "3.4.2"
+   ],
+   "needs": [
+    "sql-order"
+   ],
+   "prio": 32,
+   "confuse": [
+    "mvcc",
+    "cap"
+   ]
+  },
+  {
+   "slug": "mvcc",
+   "sec": "data",
+   "topic": "transactions",
+   "kind": "scene",
+   "title": "MVCC в PostgreSQL",
+   "about": "Версии строк и снимки: читатели не блокируют писателей.",
+   "src": [
+    "3.4.3"
+   ],
+   "needs": [
+    "isolation-levels"
+   ],
+   "prio": 25,
+   "confuse": [
+    "isolation-levels"
+   ]
+  },
+  {
+   "slug": "lost-update",
+   "sec": "data",
+   "topic": "transactions",
+   "kind": "scene",
+   "title": "Потерянное обновление",
+   "about": "Оптимистическая версия в WHERE, FOR UPDATE и взаимная блокировка в базе.",
+   "src": [
+    "3.4.4"
+   ],
+   "needs": [
+    "isolation-levels"
+   ],
+   "prio": 25,
+   "confuse": [
+    "race-condition"
+   ]
+  },
+  {
+   "slug": "db-schema-cards",
+   "sec": "data",
+   "topic": "schema-scale",
+   "kind": "cards",
+   "title": "Схема базы: ключи, связи, NULL, JSON",
+   "about": "Нормализация, внешние ключи, «многие ко многим», JSON в столбце, наследование в EF.",
+   "src": [
+    "3.2",
+    "3.2.1",
+    "3.2.2",
+    "3.2.3",
+    "3.2.4",
+    "3.1.4",
+    "3.8.4"
+   ],
+   "needs": [],
+   "prio": 25
+  },
+  {
+   "slug": "normalization",
+   "sec": "data",
+   "topic": "schema-scale",
+   "title": "Нормализация",
+   "about": "Три нормальные формы на одном примере и денормализация как осознанная копия.",
+   "src": [
+    "3.2.1"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "fk-many-to-many"
+   ]
+  },
+  {
+   "slug": "fk-many-to-many",
+   "sec": "data",
+   "topic": "schema-scale",
+   "title": "Внешний ключ и «многие ко многим»",
+   "about": "Что проверяет внешний ключ, правила при удалении, связующая таблица и когда от ключа отказываются.",
+   "src": [
+    "3.2.2",
+    "3.2.3"
+   ],
+   "needs": [
+    "normalization"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "normalization"
+   ]
+  },
+  {
+   "slug": "db-scaling",
+   "sec": "data",
+   "topic": "schema-scale",
+   "kind": "scene",
+   "title": "Масштабирование базы",
+   "about": "Лестница от индексов до шардов; реплики и отставание.",
+   "src": [
+    "3.5",
+    "3.5.2"
+   ],
+   "needs": [
+    "btree-index"
+   ],
+   "prio": 25,
+   "confuse": [
+    "partitioning",
+    "horizontal-scaling"
+   ]
+  },
+  {
+   "slug": "partitioning",
+   "sec": "data",
+   "topic": "schema-scale",
+   "kind": "scene",
+   "title": "Секционирование таблиц",
+   "about": "Одна таблица из частей по дате: отсечение секций и удаление старого.",
+   "src": [
+    "3.5.1"
+   ],
+   "needs": [
+    "db-scaling"
+   ],
+   "prio": 25,
+   "confuse": [
+    "db-scaling",
+    "kafka-partitions"
+   ]
+  },
+  {
+   "slug": "redis",
+   "sec": "data",
+   "topic": "schema-scale",
+   "kind": "scene",
+   "title": "Redis",
+   "about": "Команды по одной, структуры данных, вытеснение и сохранность.",
+   "src": [
+    "3.6",
+    "3.6.1"
+   ],
+   "needs": [
+    "caching"
+   ],
+   "prio": 32,
+   "confuse": [
+    "caching"
+   ]
+  },
+  {
+   "slug": "storage-choice",
+   "sec": "data",
+   "topic": "schema-scale",
+   "kind": "sheet",
+   "title": "Хранилища: что выбрать",
+   "about": "PostgreSQL и SQL Server, Redis и Memcached, MongoDB.",
+   "src": [
+    "3.6.2",
+    "4.3.1"
+   ],
+   "needs": [],
+   "prio": 25
+  },
+  {
+   "slug": "ef-change-tracking",
+   "sec": "data",
+   "topic": "ef",
+   "kind": "scene",
+   "title": "EF Core: контекст и отслеживание",
+   "about": "Снимок исходных значений, состояния сущности, SaveChanges одной транзакцией.",
+   "src": [
+    "3.7",
+    "3.7.1",
+    "3.7.2",
+    "3.7.4",
+    "3.8.1"
+   ],
+   "needs": [
+    "di-lifetimes",
+    "iqueryable"
+   ],
+   "prio": 39,
+   "confuse": [
+    "ef-entity-states",
+    "ef-identity"
+   ]
+  },
+  {
+   "slug": "ef-entity-states",
+   "sec": "data",
+   "topic": "ef",
+   "title": "Add, Attach, Update, Remove",
+   "about": "Состояния сущности в EF Core: методы меняют состояние, запросы отправляет SaveChanges.",
+   "src": [
+    "3.8.1"
+   ],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "ef-change-tracking"
+   ]
+  },
+  {
+   "slug": "ef-identity",
+   "sec": "data",
+   "topic": "ef",
+   "title": "EF Core: трекер и одна ссылка на строку",
+   "about": "Add и SaveChanges, повторный запрос и та же ссылка, Find без SQL, AsNoTracking.",
+   "src": [
+    "3.7.1"
+   ],
+   "prio": 30,
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "ef-change-tracking"
+   ]
+  },
+  {
+   "slug": "ef-queries-n1",
+   "sec": "data",
+   "topic": "ef",
+   "kind": "scene",
+   "title": "EF Core: когда запрос уходит в базу и N+1",
+   "about": "Материализация, Include против ленивой загрузки, AsNoTracking.",
+   "src": [
+    "3.7.3",
+    "3.7.5",
+    "3.7.6"
+   ],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 28,
+   "confuse": [
+    "ef-query-triggers"
+   ]
+  },
+  {
+   "slug": "ef-query-triggers",
+   "sec": "data",
+   "topic": "ef",
+   "title": "EF Core: одно описание — разный SQL",
+   "about": "Когда LINQ становится SQL: ToList, Count, First дают разный запрос; условия по частям; граница SQL и памяти.",
+   "src": [
+    "3.7.1"
+   ],
+   "prio": 45,
+   "needs": [
+    "iqueryable"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "ef-queries-n1"
+   ]
+  },
+  {
+   "slug": "ef-migrations",
+   "sec": "data",
+   "topic": "ef",
+   "kind": "scene",
+   "title": "EF Core: миграции без простоя",
+   "about": "Снимок модели, Up и Down; расширить → перенести → сжать; массовые операции.",
+   "src": [
+    "3.8",
+    "3.8.2",
+    "3.8.3",
+    "3.8.5"
+   ],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 25,
+   "confuse": [
+    "deploy-strategies"
+   ]
+  },
+  {
+   "slug": "ef-inheritance",
+   "sec": "data",
+   "topic": "ef",
+   "title": "Наследование в EF Core",
+   "about": "TPH, TPT и TPC: дискриминатор, соединения и цена каждого способа.",
+   "src": [
+    "3.8.4"
+   ],
+   "needs": [
+    "ef-entity-states"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "virtual-dispatch"
+   ]
+  },
+  {
+   "slug": "ef-vs-dapper",
+   "sec": "data",
+   "topic": "ef",
+   "title": "EF Core, Dapper и сырой SQL",
+   "about": "Кто пишет SQL, когда сочетать ORM и свой запрос, параметры против внедрения SQL.",
+   "src": [
+    "3.9"
+   ],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 34,
+   "kind": "scene",
+   "confuse": [
+    "repository"
+   ]
+  },
+  {
+   "slug": "connection-pool",
+   "sec": "data",
+   "topic": "ef",
+   "kind": "scene",
+   "title": "Пул соединений и Dapper",
+   "about": "Открыть = взять из пула; исчерпание; PgBouncer; параметры против склейки SQL.",
+   "src": [
+    "3.9",
+    "3.9.1"
+   ],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 25,
+   "confuse": [
+    "pool-starvation",
+    "httpclient"
+   ]
+  },
+  {
+   "slug": "system-design-flow",
+   "sec": "architecture",
+   "topic": "styles",
+   "kind": "scene",
+   "title": "Секция system design",
+   "about": "Требования → оценки → API → данные → компоненты → узкие места.",
+   "src": [
+    "4.1"
+   ],
+   "needs": [
+    "horizontal-scaling",
+    "sync-vs-async"
+   ],
+   "prio": 0
+  },
+  {
+   "slug": "monolith-microservices",
+   "sec": "architecture",
+   "topic": "styles",
+   "kind": "scene",
+   "title": "Монолит, модульный монолит, микросервисы",
+   "about": "Что дают и чего стоят сервисы; связанность и связность; своя база у каждого.",
+   "src": [
+    "4.2",
+    "4.2.1",
+    "4.2.4",
+    "4.2.5",
+    "4.2.6"
+   ],
+   "needs": [],
+   "prio": 32,
+   "confuse": [
+    "db-per-service"
+   ]
+  },
+  {
+   "slug": "strangler-monolith",
+   "sec": "architecture",
+   "topic": "styles",
+   "title": "Как резать монолит",
+   "about": "Шов, граница внутри, данные, перехват трафика долями, удаление старого кода.",
+   "src": [
+    "4.2"
+   ],
+   "prio": 30,
+   "needs": [
+    "monolith-microservices"
+   ],
+   "confuse": [
+    "db-per-service"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "db-per-service",
+   "sec": "architecture",
+   "topic": "styles",
+   "title": "Своя база у каждого сервиса",
+   "about": "Почему общая база делает распределённый монолит и чем платят за раздельные: нет JOIN и общей транзакции.",
+   "src": [
+    "4.2.6",
+    "4.2.5"
+   ],
+   "needs": [
+    "monolith-microservices"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "monolith-microservices",
+    "saga"
+   ]
+  },
+  {
+   "slug": "clean-architecture",
+   "sec": "architecture",
+   "topic": "styles",
+   "kind": "scene",
+   "title": "Чистая архитектура",
+   "about": "Слои вокруг домена и одно правило: зависимости направлены внутрь.",
+   "src": [
+    "4.2.2"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 32,
+   "confuse": [
+    "ddd"
+   ]
+  },
+  {
+   "slug": "ddd",
+   "sec": "architecture",
+   "topic": "styles",
+   "kind": "scene",
+   "title": "DDD: контексты и агрегаты",
+   "about": "Ограниченный контекст как граница сервиса; агрегат как граница транзакции.",
+   "src": [
+    "4.2.3"
+   ],
+   "needs": [
+    "monolith-microservices"
+   ],
+   "prio": 32,
+   "confuse": [
+    "clean-architecture"
+   ]
+  },
+  {
+   "slug": "cap",
+   "sec": "architecture",
+   "topic": "scale",
+   "kind": "scene",
+   "title": "CAP и итоговая согласованность",
+   "about": "Разрыв связи между узлами: отвечать устаревшим или отказывать.",
+   "src": [
+    "4.3",
+    "4.3.2"
+   ],
+   "needs": [
+    "db-scaling"
+   ],
+   "prio": 25,
+   "confuse": [
+    "isolation-levels"
+   ]
+  },
+  {
+   "slug": "horizontal-scaling",
+   "sec": "architecture",
+   "topic": "scale",
+   "kind": "scene",
+   "title": "Масштабирование веб-приложения",
+   "about": "Экземпляры без состояния за балансировщиком; узкое место переезжает в базу.",
+   "src": [
+    "4.4",
+    "4.4.1"
+   ],
+   "needs": [
+    "caching",
+    "db-scaling"
+   ],
+   "prio": 25,
+   "confuse": [
+    "db-scaling"
+   ]
+  },
+  {
+   "slug": "queue-overload",
+   "sec": "architecture",
+   "topic": "scale",
+   "title": "Очередь, перегрузка и обратное давление",
+   "about": "Когда очередь, её цена, рост при перегрузке (ползунок), пять способов обратного давления, где держать очередь.",
+   "src": [
+    "4.5"
+   ],
+   "prio": 45,
+   "needs": [
+    "sync-vs-async"
+   ],
+   "confuse": [
+    "channels",
+    "rate-limiting"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "reliability",
+   "sec": "architecture",
+   "topic": "scale",
+   "kind": "scene",
+   "title": "Надёжность: SLO, избыточность, RTO и RPO",
+   "about": "Доступность цепочки перемножается; бюджет ошибок; деградация вместо отказа.",
+   "src": [
+    "4.7"
+   ],
+   "needs": [
+    "horizontal-scaling"
+   ],
+   "prio": 0,
+   "confuse": [
+    "observability"
+   ]
+  },
+  {
+   "slug": "saga",
+   "sec": "architecture",
+   "topic": "data-patterns",
+   "kind": "scene",
+   "title": "Сага и двухфазная фиксация",
+   "about": "Цепочка локальных транзакций и компенсации; оркестрация и хореография.",
+   "src": [
+    "4.6",
+    "4.6.1"
+   ],
+   "needs": [
+    "outbox"
+   ],
+   "prio": 25,
+   "confuse": [
+    "outbox",
+    "db-per-service"
+   ]
+  },
+  {
+   "slug": "cqrs",
+   "sec": "architecture",
+   "topic": "data-patterns",
+   "kind": "scene",
+   "title": "CQRS",
+   "about": "Команды и запросы с разными моделями; задержка модели чтения.",
+   "src": [
+    "4.6.2"
+   ],
+   "needs": [
+    "monolith-microservices"
+   ],
+   "prio": 28,
+   "confuse": [
+    "event-sourcing",
+    "mediator"
+   ]
+  },
+  {
+   "slug": "event-sourcing",
+   "sec": "architecture",
+   "topic": "data-patterns",
+   "kind": "scene",
+   "title": "Event Sourcing",
+   "about": "Журнал событий вместо состояния; проекции и снимки.",
+   "src": [
+    "4.6.3"
+   ],
+   "needs": [
+    "cqrs"
+   ],
+   "prio": 25,
+   "confuse": [
+    "cqrs"
+   ]
+  },
+  {
+   "slug": "sync-vs-async",
+   "sec": "integration",
+   "topic": "brokers",
+   "kind": "scene",
+   "title": "Синхронно или через очередь",
+   "about": "Каскадный отказ в цепочке вызовов и очередь как буфер; обратное давление.",
+   "src": [
+    "5.1",
+    "4.5",
+    "5.2.1"
+   ],
+   "needs": [
+    "request-path"
+   ],
+   "prio": 32,
+   "confuse": [
+    "cpu-io-bound"
+   ]
+  },
+  {
+   "slug": "rabbitmq",
+   "sec": "integration",
+   "topic": "brokers",
+   "kind": "scene",
+   "title": "RabbitMQ",
+   "about": "Обменник → привязки → очередь → потребители; подтверждения и предвыборка.",
+   "src": [
+    "5.2",
+    "5.2.2",
+    "5.2.3",
+    "5.2.4"
+   ],
+   "needs": [
+    "sync-vs-async"
+   ],
+   "prio": 28,
+   "confuse": [
+    "kafka"
+   ]
+  },
+  {
+   "slug": "rabbit-consumers",
+   "sec": "integration",
+   "topic": "brokers",
+   "title": "RabbitMQ: несколько потребителей",
+   "about": "Конкурирующие потребители, prefetch, пакетная обработка, durable и где сообщения теряются молча.",
+   "src": [
+    "5.2.3"
+   ],
+   "needs": [
+    "rabbitmq"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "kafka-partitions"
+   ]
+  },
+  {
+   "slug": "kafka",
+   "sec": "integration",
+   "topic": "brokers",
+   "kind": "scene",
+   "title": "Kafka",
+   "about": "Журнал из партиций, ключ и порядок, группа потребителей, смещения.",
+   "src": [
+    "5.3",
+    "5.3.1"
+   ],
+   "needs": [
+    "sync-vs-async"
+   ],
+   "prio": 25,
+   "confuse": [
+    "rabbitmq"
+   ]
+  },
+  {
+   "slug": "kafka-partitions",
+   "sec": "integration",
+   "topic": "brokers",
+   "title": "Kafka: партиции и ключ",
+   "about": "Ключ выбирает партицию, порядок только внутри партиции, число партиций — потолок параллельности группы.",
+   "src": [
+    "5.3.1"
+   ],
+   "needs": [
+    "kafka"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "confuse": [
+    "partitioning",
+    "rabbit-consumers"
+   ]
+  },
+  {
+   "slug": "delivery-guarantees",
+   "sec": "integration",
+   "topic": "guarantees",
+   "kind": "scene",
+   "title": "Гарантии доставки и сбойные сообщения",
+   "about": "Где рождаются потери и дубли; «хотя бы один раз»; очередь недоставленных.",
+   "src": [
+    "5.4"
+   ],
+   "needs": [
+    "rabbitmq",
+    "kafka"
+   ],
+   "prio": 0,
+   "confuse": [
+    "idempotency",
+    "event-order"
+   ]
+  },
+  {
+   "slug": "idempotency",
+   "sec": "integration",
+   "topic": "guarantees",
+   "kind": "scene",
+   "title": "Идемпотентность",
+   "about": "Ключ операции, сохранённый ответ и идемпотентный потребитель.",
+   "src": [
+    "5.5",
+    "5.5.1"
+   ],
+   "needs": [
+    "delivery-guarantees"
+   ],
+   "prio": 25,
+   "confuse": [
+    "delivery-guarantees",
+    "http-verbs-retry"
+   ]
+  },
+  {
+   "slug": "outbox",
+   "sec": "integration",
+   "topic": "guarantees",
+   "kind": "scene",
+   "title": "Transactional Outbox",
+   "about": "Проблема двойной записи; событие в той же транзакции; публикатор и Inbox.",
+   "src": [
+    "5.6",
+    "5.6.1"
+   ],
+   "needs": [
+    "idempotency",
+    "isolation-levels"
+   ],
+   "prio": 28,
+   "confuse": [
+    "saga"
+   ]
+  },
+  {
+   "slug": "event-order",
+   "sec": "integration",
+   "topic": "guarantees",
+   "kind": "scene",
+   "title": "Порядок событий и контракты",
+   "about": "Порядок в пределах ключа; версия сущности; эволюция схемы события.",
+   "src": [
+    "5.7"
+   ],
+   "needs": [
+    "kafka"
+   ],
+   "prio": 0,
+   "confuse": [
+    "delivery-guarantees"
+   ]
+  },
+  {
+   "slug": "timeouts-retries",
+   "sec": "integration",
+   "topic": "resilience",
+   "kind": "scene",
+   "title": "Таймауты и повторы",
+   "about": "Без таймаута тонут потоки; пауза со случайной добавкой; шторм повторов.",
+   "src": [
+    "5.8",
+    "5.8.1"
+   ],
+   "needs": [
+    "httpclient",
+    "idempotency"
+   ],
+   "prio": 25,
+   "confuse": [
+    "circuit-breaker",
+    "cancellation"
+   ]
+  },
+  {
+   "slug": "circuit-breaker",
+   "sec": "integration",
+   "topic": "resilience",
+   "kind": "scene",
+   "title": "Предохранитель",
+   "about": "Замкнут, разомкнут, полуоткрыт; изоляция и запасной ответ.",
+   "src": [
+    "5.8"
+   ],
+   "needs": [
+    "timeouts-retries"
+   ],
+   "prio": 0,
+   "confuse": [
+    "rate-limiting",
+    "timeouts-retries"
+   ]
+  },
+  {
+   "slug": "distributed-lock",
+   "sec": "integration",
+   "topic": "resilience",
+   "kind": "scene",
+   "title": "Распределённая блокировка",
+   "about": "Аренда в базе или Redis; зависший владелец и ограждающий токен.",
+   "src": [
+    "5.9"
+   ],
+   "needs": [
+    "lock-monitor",
+    "redis"
+   ],
+   "prio": 0,
+   "confuse": [
+    "lock-monitor"
+   ]
+  },
+  {
+   "slug": "big-o",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "title": "O-большое: как растёт цена",
+   "about": "Классы сложности на одном объёме данных, скрытый квадрат и амортизированная сложность.",
+   "src": [
+    "6.1.1"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "collections-family"
+   ]
+  },
+  {
+   "slug": "hashmap-trick",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Словарь вместо вложенного цикла",
+   "about": "Один проход с накоплением: пара с суммой, частоты, префиксные суммы.",
+   "src": [
+    "6.2"
+   ],
+   "needs": [
+    "dictionary"
+   ],
+   "prio": 0,
+   "confuse": [
+    "dictionary"
+   ]
+  },
+  {
+   "slug": "two-pointers",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Два указателя",
+   "about": "Навстречу, чтение и запись, быстрый и медленный; k-й элемент с конца.",
+   "src": [
+    "6.3",
+    "6.4.2"
+   ],
+   "needs": [
+    "list-array"
+   ],
+   "prio": 25,
+   "confuse": [
+    "sliding-window",
+    "list-reverse"
+   ]
+  },
+  {
+   "slug": "sliding-window",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Скользящее окно",
+   "about": "Окно расширяется справа и сужается слева: самый длинный отрезок с условием.",
+   "src": [
+    "6.3"
+   ],
+   "needs": [
+    "two-pointers"
+   ],
+   "prio": 0,
+   "confuse": [
+    "two-pointers"
+   ]
+  },
+  {
+   "slug": "binary-search",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Бинарный поиск",
+   "about": "Граница «ложно → истинно», один шаблон и поиск по ответу.",
+   "src": [
+    "6.5"
+   ],
+   "needs": [],
+   "prio": 0,
+   "confuse": [
+    "btree-index"
+   ]
+  },
+  {
+   "slug": "sorting",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Быстрая сортировка и слияние",
+   "about": "Разбиение по опорному, слияние половин; что использует .NET.",
+   "src": [
+    "6.6",
+    "6.6.1"
+   ],
+   "needs": [
+    "list-array"
+   ],
+   "prio": 25,
+   "confuse": [
+    "heap-topk"
+   ]
+  },
+  {
+   "slug": "backtracking-dp",
+   "sec": "algorithms",
+   "topic": "techniques",
+   "kind": "scene",
+   "title": "Перебор, ДП и жадный выбор",
+   "about": "Дерево выборов с отсечением; таблица подзадач; контрпример для жадного.",
+   "src": [
+    "6.10"
+   ],
+   "needs": [
+    "tree-traversal"
+   ],
+   "prio": 0,
+   "confuse": [
+    "graphs"
+   ]
+  },
+  {
+   "slug": "stack-queue",
+   "sec": "algorithms",
+   "topic": "structures",
+   "kind": "scene",
+   "title": "Стек, очередь, монотонный стек",
+   "about": "Скобки и вложенность; ближайший больший за O(n).",
+   "src": [
+    "6.4"
+   ],
+   "needs": [
+    "list-array"
+   ],
+   "prio": 0,
+   "confuse": [
+    "command-memento"
+   ]
+  },
+  {
+   "slug": "list-reverse",
+   "sec": "algorithms",
+   "topic": "structures",
+   "title": "Разворот связного списка",
+   "about": "Разворот на месте на своих значениях: prev, head, next по шагам; быстрый и медленный указатели.",
+   "src": [
+    "6.4"
+   ],
+   "prio": 45,
+   "needs": [
+    "linked-list"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "two-pointers"
+   ]
+  },
+  {
+   "slug": "tree-traversal",
+   "sec": "algorithms",
+   "topic": "structures",
+   "kind": "scene",
+   "title": "Деревья и рекурсия",
+   "about": "Кадры рекурсии, обходы в глубину и по уровням.",
+   "src": [
+    "6.7",
+    "6.7.1"
+   ],
+   "needs": [
+    "stack-queue"
+   ],
+   "prio": 28,
+   "confuse": [
+    "graphs"
+   ]
+  },
+  {
+   "slug": "balanced-tree",
+   "sec": "algorithms",
+   "topic": "structures",
+   "kind": "scene",
+   "title": "Сбалансированное дерево поиска",
+   "about": "Вырожденное дерево против сбалансированного; повороты.",
+   "src": [
+    "6.7.2"
+   ],
+   "needs": [
+    "tree-traversal"
+   ],
+   "prio": 25,
+   "confuse": [
+    "btree-index"
+   ]
+  },
+  {
+   "slug": "heap-topk",
+   "sec": "algorithms",
+   "topic": "structures",
+   "kind": "scene",
+   "title": "Куча и K лучших",
+   "about": "Дерево в массиве; куча размера K вместо сортировки; интервалы.",
+   "src": [
+    "6.8"
+   ],
+   "needs": [
+    "tree-traversal"
+   ],
+   "prio": 0,
+   "confuse": [
+    "sorting"
+   ]
+  },
+  {
+   "slug": "graphs",
+   "sec": "algorithms",
+   "topic": "structures",
+   "kind": "scene",
+   "title": "Графы: BFS и DFS",
+   "about": "Обход слоями и вглубь, сетка как граф, топологическая сортировка.",
+   "src": [
+    "6.9"
+   ],
+   "needs": [
+    "tree-traversal"
+   ],
+   "prio": 0,
+   "confuse": [
+    "tree-traversal",
+    "backtracking-dp"
+   ]
+  },
+  {
+   "slug": "class-design-tasks",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "code",
+   "title": "Задачи на проектирование класса",
+   "about": "Счётчик событий за окно и хранилище с вложенными транзакциями по шагам.",
+   "src": [
+    "7.2"
+   ],
+   "needs": [
+    "lru-cache"
+   ],
+   "prio": 0
+  },
+  {
+   "slug": "lru-cache",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "scene",
+   "title": "LRU-кэш",
+   "about": "Словарь указывает на узлы списка; чтение двигает в голову, хвост вытесняется.",
+   "src": [
+    "7.2"
+   ],
+   "needs": [
+    "dictionary",
+    "linked-list"
+   ],
+   "prio": 0,
+   "confuse": [
+    "caching"
+   ]
+  },
+  {
+   "slug": "thread-safe-class",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "scene",
+   "title": "Потокобезопасный класс",
+   "about": "Гонка «проверил — сделал», инвариант, ConcurrentDictionary и Lazy.",
+   "src": [
+    "7.3",
+    "7.3.2"
+   ],
+   "needs": [
+    "lock-monitor",
+    "dictionary"
+   ],
+   "prio": 25,
+   "confuse": [
+    "lock-monitor"
+   ]
+  },
+  {
+   "slug": "throttled-parallel",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "scene",
+   "title": "Параллельные вызовы с ограничением",
+   "about": "WhenAll на тысячу против K слотов; ошибки, отмена, таймаут.",
+   "src": [
+    "7.4",
+    "7.4.1"
+   ],
+   "needs": [
+    "semaphore",
+    "task"
+   ],
+   "prio": 25,
+   "confuse": [
+    "semaphore"
+   ]
+  },
+  {
+   "slug": "single-flight",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "scene",
+   "title": "Одна загрузка на ключ",
+   "about": "Сто промахов кэша — один поход в источник.",
+   "src": [
+    "7.4"
+   ],
+   "needs": [
+    "throttled-parallel",
+    "caching"
+   ],
+   "prio": 0,
+   "confuse": [
+    "caching"
+   ]
+  },
+  {
+   "slug": "channels",
+   "sec": "live-coding",
+   "topic": "tasks",
+   "kind": "scene",
+   "title": "Производитель и потребитель",
+   "about": "Ограниченный Channel, обратное давление и остановка.",
+   "src": [
+    "7.5"
+   ],
+   "needs": [
+    "throttled-parallel"
+   ],
+   "prio": 0,
+   "confuse": [
+    "background-service"
+   ]
+  },
+  {
+   "slug": "design-patterns",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "kind": "cards",
+   "title": "Паттерны проектирования",
+   "about": "Фабрики, декоратор и адаптер, заместитель, цепочка, команда, посредник, автомат, репозиторий.",
+   "src": [
+    "7.2.1",
+    "7.2.2",
+    "7.2.3",
+    "7.2.4",
+    "7.2.5",
+    "7.2.6",
+    "7.2.7",
+    "7.2.8",
+    "7.2.9"
+   ],
+   "needs": [],
+   "prio": 43
+  },
+  {
+   "slug": "factory",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Фабрики",
+   "about": "Простая фабрика, фабричный метод и абстрактная фабрика; фабрики в .NET и когда они лишние.",
+   "src": [
+    "7.2.2"
+   ],
+   "needs": [
+    "design-patterns"
+   ],
+   "prio": 34,
+   "kind": "scene",
+   "confuse": [
+    "di-lifetimes"
+   ]
+  },
+  {
+   "slug": "decorator-adapter",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Декоратор и адаптер",
+   "about": "Обёртка с тем же интерфейсом добавляет поведение, обёртка с другим — совмещает несовместимое.",
+   "src": [
+    "7.2.3"
+   ],
+   "needs": [
+    "design-patterns"
+   ],
+   "prio": 34,
+   "kind": "scene",
+   "confuse": [
+    "middleware",
+    "extension-methods",
+    "proxy-interceptor"
+   ]
+  },
+  {
+   "slug": "proxy-interceptor",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Заместитель и перехватчик",
+   "about": "Объект с тем же интерфейсом перед настоящим: ленивое создание, права, кэш; динамические заместители и перехватчики EF Core.",
+   "src": [
+    "7.2.4"
+   ],
+   "prio": 30,
+   "needs": [
+    "decorator-adapter"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "decorator-adapter"
+   ]
+  },
+  {
+   "slug": "chain-of-responsibility",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Цепочка обязанностей",
+   "about": "Запрос идёт по звеньям до первого, кто вправе решить; вариант-конвейер; ползунок суммы.",
+   "src": [
+    "7.2.5"
+   ],
+   "prio": 30,
+   "needs": [
+    "middleware"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "middleware"
+   ]
+  },
+  {
+   "slug": "command-memento",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Отмена действия: Команда и Снимок",
+   "about": "Действие как объект, два стека истории (Do, Undo, Redo) на своих операциях, снимок состояния.",
+   "src": [
+    "7.2.6"
+   ],
+   "prio": 30,
+   "needs": [
+    "stack-queue"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "stack-queue"
+   ]
+  },
+  {
+   "slug": "mediator",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Посредник (Mediator)",
+   "about": "Связи через одного посредника; MediatR: запрос, обработчик, конвейер; цена косвенности.",
+   "src": [
+    "7.2.7"
+   ],
+   "prio": 30,
+   "needs": [
+    "chain-of-responsibility"
+   ],
+   "kind": "scene",
+   "confuse": [
+    "cqrs"
+   ]
+  },
+  {
+   "slug": "state-machine",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Конечный автомат",
+   "about": "Состояния заказа и таблица переходов: всё, чего нет в таблице, запрещено; переход в базе — UPDATE с условием.",
+   "src": [
+    "7.2.8"
+   ],
+   "needs": [
+    "design-patterns"
+   ],
+   "prio": 34,
+   "kind": "scene",
+   "confuse": [
+    "async-state-machine"
+   ]
+  },
+  {
+   "slug": "repository",
+   "sec": "live-coding",
+   "topic": "patterns",
+   "title": "Репозиторий",
+   "about": "Интерфейс у бизнес-логики, реализация в инфраструктуре; чем плох обобщённый репозиторий и IQueryable наружу.",
+   "src": [
+    "7.2.9"
+   ],
+   "needs": [
+    "design-patterns"
+   ],
+   "prio": 36,
+   "kind": "scene",
+   "confuse": [
+    "ef-vs-dapper"
+   ]
+  },
+  {
+   "slug": "code-review-cheatsheet",
+   "sec": "live-coding",
+   "topic": "review",
+   "kind": "sheet",
+   "title": "Секция кода и ревью",
+   "about": "Порядок секции, чек-листы по async, гонкам, БД и ресурсам, приоритеты замечаний.",
+   "src": [
+    "7.1",
+    "7.6",
+    "7.7",
+    "7.8"
+   ],
+   "needs": [],
+   "prio": 0
+  },
+  {
+   "slug": "review-before-after",
+   "sec": "live-coding",
+   "topic": "review",
+   "title": "Ревью кода: до и после",
+   "about": "Два фрагмента из секции ревью: блокировка на задаче и запуск без ожидания; материализация до фильтра и N+1; ложные следы.",
+   "src": [
+    "7.6",
+    "7.7"
+   ],
+   "prio": 45,
+   "kind": "scene",
+   "needs": [],
+   "confuse": [
+    "async-void"
+   ]
+  },
+  {
+   "slug": "tests",
+   "sec": "ops",
+   "topic": "tests",
+   "kind": "scene",
+   "title": "Тесты: что подменять",
+   "about": "Stub отдаёт данные, mock проверяет вызов; граница с интеграционным тестом.",
+   "src": [
+    "8.1",
+    "8.1.1",
+    "8.1.2",
+    "8.1.3",
+    "8.1.4"
+   ],
+   "needs": [
+    "di-lifetimes"
+   ],
+   "prio": 28,
+   "confuse": [
+    "test-db"
+   ]
+  },
+  {
+   "slug": "test-db",
+   "sec": "ops",
+   "topic": "tests",
+   "title": "Тесты с базой данных",
+   "about": "Подмена репозитория, SQLite/InMemory и настоящая база в контейнере; изоляция тестов и WebApplicationFactory.",
+   "src": [
+    "8.1.4"
+   ],
+   "needs": [
+    "tests"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "confuse": [
+    "tests"
+   ]
+  },
+  {
+   "slug": "test-strategy",
+   "sec": "ops",
+   "topic": "tests",
+   "title": "Стратегия тестирования",
+   "about": "Четыре уровня тестов, самый дешёвый уровень, контрактные и нестабильные тесты, покрытие, время как зависимость.",
+   "src": [
+    "8.1"
+   ],
+   "prio": 30,
+   "needs": [
+    "tests"
+   ],
+   "confuse": [
+    "tests",
+    "test-db"
+   ],
+   "kind": "scene"
+  },
+  {
+   "slug": "load-testing",
+   "sec": "ops",
+   "topic": "tests",
+   "kind": "scene",
+   "title": "Нагрузочное тестирование",
+   "about": "Профиль нагрузки, колено на графике задержки, поиск узкого места.",
+   "src": [
+    "8.7"
+   ],
+   "needs": [
+    "observability"
+   ],
+   "prio": 0,
+   "confuse": [
+    "observability"
+   ]
+  },
+  {
+   "slug": "docker",
+   "sec": "ops",
+   "topic": "delivery",
+   "kind": "scene",
+   "title": "Docker: слои и многоэтапная сборка",
+   "about": "Строки Dockerfile становятся слоями; кэш; маленький итоговый образ.",
+   "src": [
+    "8.2",
+    "8.2.1"
+   ],
+   "needs": [],
+   "prio": 25,
+   "confuse": [
+    "kubernetes"
+   ]
+  },
+  {
+   "slug": "kubernetes",
+   "sec": "ops",
+   "topic": "delivery",
+   "kind": "scene",
+   "title": "Kubernetes: под, проверки, остановка",
+   "about": "Deployment и Service, три проверки, плавное обновление, SIGTERM.",
+   "src": [
+    "8.3",
+    "8.3.1"
+   ],
+   "needs": [
+    "docker"
+   ],
+   "prio": 25,
+   "confuse": [
+    "docker"
+   ]
+  },
+  {
+   "slug": "deploy-strategies",
+   "sec": "ops",
+   "topic": "delivery",
+   "kind": "scene",
+   "title": "Стратегии выкладки",
+   "about": "Плавная, сине-зелёная, канареечная на одной схеме трафика; флаги и откат.",
+   "src": [
+    "8.4",
+    "8.4.1"
+   ],
+   "needs": [
+    "kubernetes"
+   ],
+   "prio": 28,
+   "confuse": [
+    "ef-migrations"
+   ]
+  },
+  {
+   "slug": "git-merge-rebase",
+   "sec": "ops",
+   "topic": "delivery",
+   "title": "Git: merge и rebase",
+   "about": "Граф коммитов: слияние сохраняет историю, перенос переписывает; что нельзя делать с общей веткой.",
+   "src": [
+    "10.14"
+   ],
+   "prio": 30,
+   "kind": "scene",
+   "needs": []
+  },
+  {
+   "slug": "observability",
+   "sec": "ops",
+   "topic": "operations",
+   "kind": "scene",
+   "title": "Наблюдаемость",
+   "about": "Метрики, журналы, трассы; золотые сигналы; перцентили против среднего.",
+   "src": [
+    "8.5",
+    "8.5.1"
+   ],
+   "needs": [],
+   "prio": 25,
+   "confuse": [
+    "prod-diagnostics",
+    "reliability",
+    "load-testing"
+   ]
+  },
+  {
+   "slug": "prod-diagnostics",
+   "sec": "ops",
+   "topic": "operations",
+   "kind": "scene",
+   "title": "Диагностика в проде",
+   "about": "От метрик к дампу: тормозит при свободном процессоре и растёт память.",
+   "src": [
+    "8.6"
+   ],
+   "needs": [
+    "observability",
+    "pool-starvation",
+    "memory-leaks"
+   ],
+   "prio": 0,
+   "confuse": [
+    "observability",
+    "incident"
+   ]
+  },
+  {
+   "slug": "incident",
+   "sec": "ops",
+   "topic": "operations",
+   "kind": "scene",
+   "title": "Инцидент: ход и роли",
+   "about": "Обнаружение → смягчение → восстановление → разбор без поиска виноватых.",
+   "src": [
+    "8.8"
+   ],
+   "needs": [
+    "deploy-strategies",
+    "observability"
+   ],
+   "prio": 0,
+   "confuse": [
+    "prod-diagnostics"
+   ]
+  },
+  {
+   "slug": "route-screening",
+   "sec": "routes",
+   "topic": "prep-routes",
+   "kind": "sheet",
+   "title": "Маршрут: скрининг",
+   "about": "Темы скрининга Ozon Tech в порядке плана подготовки и страницы сайта под каждую тему.",
+   "src": [],
+   "needs": [],
+   "prio": 60
+  },
+  {
+   "slug": "route-live-coding",
+   "sec": "routes",
+   "topic": "prep-routes",
+   "kind": "sheet",
+   "title": "Маршрут: live coding",
+   "about": "Порядок страниц для подготовки к секции live coding: приёмы на массивах, структуры данных, конкурентность, ревью.",
+   "src": [],
+   "needs": [],
+   "prio": 58
+  },
+  {
+   "slug": "route-system-design",
+   "sec": "routes",
+   "topic": "prep-routes",
+   "kind": "sheet",
+   "title": "Маршрут: system design",
+   "about": "Порядок страниц под структуру секции system design: ход секции, API, данные, компоненты, отказоустойчивость.",
+   "src": [],
+   "needs": [],
+   "prio": 58
+  },
+  {
+   "slug": "management-cases",
+   "sec": "routes",
+   "topic": "management",
+   "kind": "cards",
+   "title": "Управленческие кейсы и защита решения",
+   "about": "Формат ответа, люди, поставка, инциденты, ADR: ситуация → эталонный ход → что спросят.",
+   "src": [
+    "9.1",
+    "9.2",
+    "9.3",
+    "9.4",
+    "4.8"
+   ],
+   "needs": [],
+   "prio": 0
+  }
+ ],
+ "corpus": {
+  "url": "https://claude.ai/artifact/EKKHNRsB6LMh55oRwSJnRL",
+  "ids": {
+   "1.1": "st-platforma-net-i-jit",
+   "1.1.1": "il-clr-jit",
+   "1.1.2": "net-core-vs-framework",
+   "1.2": "st-znachimye-i-ssylochnye-tipy-upakovka",
+   "1.2.1": "stack-heap",
+   "1.2.2": "class-vs-struct",
+   "1.2.3": "ref",
+   "1.2.4": "clone",
+   "1.3": "st-vozmozhnosti-yazyka",
+   "1.3.1": "static",
+   "1.3.2": "const-readonly",
+   "1.3.3": "constructors",
+   "1.3.4": "type-casting",
+   "1.3.5": "nullable",
+   "1.3.6": "enum-flags",
+   "1.3.7": "double-decimal",
+   "1.3.8": "dynamic-var-object",
+   "1.3.9": "sealed",
+   "1.3.10": "extension-methods",
+   "1.3.11": "immutable",
+   "1.3.12": "record",
+   "1.4": "st-stroki-i-pamyat-bez-allokaciy",
+   "1.4.1": "strings",
+   "1.5": "st-sborka-musora",
+   "1.5.1": "object-creation",
+   "1.5.2": "gc-how",
+   "1.5.3": "gc-generations",
+   "1.5.4": "loh",
+   "1.5.5": "server-gc",
+   "1.6": "st-osvobozhdenie-resursov-i-utechki-pamyati",
+   "1.6.1": "idisposable",
+   "1.6.2": "finalizer",
+   "1.6.3": "memory-leak",
+   "1.6.4": "oom",
+   "1.7": "st-obobscheniya-i-variantnost",
+   "1.7.1": "generics",
+   "1.7.2": "generics-internals",
+   "1.7.3": "variance",
+   "1.8": "st-kollekcii-i-ravenstvo",
+   "1.8.1": "collection-interfaces",
+   "1.8.2": "collections",
+   "1.8.3": "list",
+   "1.8.4": "dictionary",
+   "1.8.5": "equals-hashcode",
+   "1.8.6": "object-methods",
+   "1.9": "st-delegaty-sobytiya-zamykaniya",
+   "1.9.1": "delegates",
+   "1.9.2": "lambda",
+   "1.9.3": "events",
+   "1.10": "st-linq-i-otlozhennoe-vypolnenie",
+   "1.10.1": "linq",
+   "1.10.2": "ienumerable-iqueryable",
+   "1.10.3": "yield",
+   "1.10.4": "foreach-lowering",
+   "1.10.5": "first-single",
+   "1.10.6": "all-any",
+   "1.10.7": "linq-vs-foreach",
+   "1.10.8": "expression-tree",
+   "1.11": "st-isklyucheniya",
+   "1.11.1": "exception-handling",
+   "1.11.2": "finally",
+   "1.11.3": "throw-vs-throw-ex",
+   "1.11.4": "stack-overflow",
+   "1.12": "st-refleksiya-atributy-generatory-koda",
+   "1.12.1": "attributes-reflection",
+   "1.12.2": "partial",
+   "1.13": "st-async-i-await-pod-kapotom",
+   "1.13.1": "asynchrony",
+   "1.13.2": "task",
+   "1.13.3": "await-compiles",
+   "1.13.4": "sync-context",
+   "1.13.5": "cancellation-token",
+   "1.14": "st-oshibki-async-i-pul-potokov",
+   "1.14.1": "process-vs-thread",
+   "1.14.2": "threadpool",
+   "1.14.3": "cpu-io-bound",
+   "1.14.4": "async-vs-parallel",
+   "1.14.5": "parallel",
+   "1.14.6": "tpl-scheduler",
+   "1.14.7": "sync-over-async",
+   "1.14.8": "async-void",
+   "1.15": "st-sinhronizaciya-i-gonki",
+   "1.15.1": "multithreading",
+   "1.15.2": "lock",
+   "1.15.3": "sync-primitives",
+   "1.15.4": "interlocked",
+   "1.15.5": "semaphore",
+   "1.15.6": "auto-reset-event",
+   "1.15.7": "deadlock",
+   "1.15.8": "await-in-lock",
+   "2.1": "st-konveyer-zaprosa-i-obrabotka-oshibok",
+   "2.1.1": "http-request-path",
+   "2.1.2": "middleware",
+   "2.1.3": "middleware-vs-filter",
+   "2.2": "st-marshrutizaciya-i-privyazka-modeli",
+   "2.2.1": "mvc",
+   "2.2.2": "routing",
+   "2.2.3": "model-binding",
+   "2.2.4": "validation",
+   "2.3": "st-vnedrenie-zavisimostey",
+   "2.3.1": "ioc-di",
+   "2.3.2": "di-registration",
+   "2.3.3": "di-lifetimes",
+   "2.3.4": "singleton",
+   "2.3.5": "scope-factory",
+   "2.3.6": "controller-lifecycle",
+   "2.3.7": "service-locator",
+   "2.4": "st-konfiguraciya-i-opcii",
+   "2.5": "st-kontrakt-i-versionirovanie-api",
+   "2.5.1": "rest",
+   "2.5.2": "rest-principles",
+   "2.5.3": "post-put-patch",
+   "2.5.4": "http-delete",
+   "2.5.5": "http-status-codes",
+   "2.5.6": "swagger",
+   "2.5.7": "graphql",
+   "2.6": "st-autentifikaciya-i-avtorizaciya",
+   "2.6.1": "authentication",
+   "2.6.2": "cookie",
+   "2.6.3": "jwt",
+   "2.7": "st-httpclient-i-ishodyaschie-vyzovy",
+   "2.7.1": "httpclient",
+   "2.8": "st-fonovye-zadachi",
+   "2.8.1": "background-service",
+   "2.9": "st-keshirovanie-v-prilozhenii",
+   "2.9.1": "caching",
+   "2.9.2": "in-memory-cache",
+   "2.10": "st-proizvoditelnost-i-ogranichenie-nagruzki",
+   "2.11": "st-grpc-i-signalr",
+   "2.11.1": "grpc",
+   "2.11.2": "websocket",
+   "2.11.3": "signalr",
+   "3.1": "st-sql-vyborki",
+   "3.1.1": "sql-joins",
+   "3.1.2": "sql-aggregates",
+   "3.1.3": "where-having",
+   "3.1.4": "null-vs-empty",
+   "3.1.5": "cte",
+   "3.1.6": "window-functions",
+   "3.2": "st-klyuchi-i-proektirovanie-shemy",
+   "3.2.1": "normalization",
+   "3.2.2": "foreign-key",
+   "3.2.3": "many-to-many",
+   "3.2.4": "json-column",
+   "3.3": "st-indeksy-i-plan-zaprosa",
+   "3.3.1": "db-index",
+   "3.3.2": "clustered-index",
+   "3.3.3": "composite-index",
+   "3.3.4": "low-selectivity-index",
+   "3.3.5": "query-execution",
+   "3.3.6": "join-internals",
+   "3.3.7": "db-optimization",
+   "3.3.8": "slow-query",
+   "3.4": "st-tranzakcii-izolyaciya-i-blokirovki",
+   "3.4.1": "acid",
+   "3.4.2": "isolation-levels",
+   "3.4.3": "mvcc",
+   "3.4.4": "optimistic-lock",
+   "3.5": "st-masshtabirovanie-bd",
+   "3.5.1": "partitioning",
+   "3.5.2": "write-heavy",
+   "3.6": "st-redis-i-mongodb",
+   "3.6.1": "redis",
+   "3.6.2": "redis-vs-memcached",
+   "3.7": "st-ef-core-zaprosy-i-otslezhivanie",
+   "3.7.1": "ef-basics",
+   "3.7.2": "orm-ef",
+   "3.7.3": "ef-materialization",
+   "3.7.4": "ef-change-tracking",
+   "3.7.5": "ef-loading",
+   "3.7.6": "ef-optimization",
+   "3.8": "st-ef-core-zapis-i-migracii",
+   "3.8.1": "ef-attach-update",
+   "3.8.2": "code-first",
+   "3.8.3": "ef-migrations",
+   "3.8.4": "ef-inheritance",
+   "3.8.5": "ef-bulk-update",
+   "3.9": "st-dapper-syroy-sql-i-pul-soedineniy",
+   "3.9.1": "dapper-ado",
+   "4.1": "st-struktura-sekcii-system-design",
+   "4.2": "st-arhitekturnye-stili-i-granicy-servisov",
+   "4.2.1": "coupling-cohesion",
+   "4.2.2": "clean-architecture",
+   "4.2.3": "ddd",
+   "4.2.4": "soa",
+   "4.2.5": "microservices",
+   "4.2.6": "db-per-service",
+   "4.3": "st-vybor-hranilischa-i-soglasovannost",
+   "4.3.1": "pg-vs-mssql",
+   "4.3.2": "polyglot-persistence",
+   "4.4": "st-masshtabirovanie-balansirovka-i-keshirovanie",
+   "4.4.1": "scaling",
+   "4.5": "st-ocheredi-i-asinhronnaya-obrabotka",
+   "4.6": "st-raspredelennye-tranzakcii-cqrs-i-event-sourcing",
+   "4.6.1": "saga",
+   "4.6.2": "cqrs",
+   "4.6.3": "event-sourcing",
+   "4.7": "st-nadezhnost-i-otkazoustoychivost",
+   "4.8": "st-adr-i-zaschita-resheniya",
+   "5.1": "st-sinhronnoe-i-asinhronnoe-vzaimodeystvie",
+   "5.2": "st-rabbitmq-i-vybor-brokera",
+   "5.2.1": "message-broker",
+   "5.2.2": "rabbitmq",
+   "5.2.3": "rabbit-consumers",
+   "5.2.4": "masstransit",
+   "5.3": "st-kafka",
+   "5.3.1": "kafka-partitions",
+   "5.4": "st-garantii-dostavki-i-sboynye-soobscheniya",
+   "5.5": "st-idempotentnost",
+   "5.5.1": "idempotency",
+   "5.6": "st-nadezhnaya-publikaciya-sobytiy",
+   "5.6.1": "outbox",
+   "5.7": "st-poryadok-sobytiy-i-kontrakty",
+   "5.8": "st-ustoychivost-vyzovov",
+   "5.8.1": "polly",
+   "5.9": "st-raspredelennye-blokirovki",
+   "6.1": "st-ocenka-slozhnosti",
+   "6.1.1": "big-o",
+   "6.2": "st-massivy-stroki-i-hesh-tablicy",
+   "6.2.1": "array",
+   "6.2.2": "hash-table",
+   "6.3": "st-dva-ukazatelya-i-skolzyaschee-okno",
+   "6.4": "st-stek-ochered-i-svyaznye-spiski",
+   "6.4.1": "linkedlist",
+   "6.4.2": "kth-from-end",
+   "6.5": "st-binarnyy-poisk",
+   "6.6": "st-sortirovki",
+   "6.6.1": "quicksort",
+   "6.7": "st-derevya",
+   "6.7.1": "recursion",
+   "6.7.2": "balanced-tree",
+   "6.8": "st-kucha-k-luchshih-i-intervaly",
+   "6.9": "st-grafy",
+   "6.10": "st-perebor-dinamicheskoe-programmirovanie-i-zhadnye-algoritmy",
+   "7.1": "st-hod-sekcii-koda",
+   "7.2": "st-zadachi-na-proektirovanie-klassa",
+   "7.2.1": "patterns",
+   "7.2.2": "factory",
+   "7.2.3": "decorator-adapter",
+   "7.2.4": "proxy-interceptor",
+   "7.2.5": "chain-of-responsibility",
+   "7.2.6": "command-memento",
+   "7.2.7": "mediator",
+   "7.2.8": "state-machine",
+   "7.2.9": "repository",
+   "7.3": "st-potokobezopasnye-struktury",
+   "7.3.1": "thread-safety",
+   "7.3.2": "concurrent-dictionary",
+   "7.4": "st-parallelnye-vyzovy-i-odna-zagruzka-na-klyuch",
+   "7.4.1": "task-throttle",
+   "7.5": "st-proizvoditel-potrebitel",
+   "7.6": "st-revyu-koda-async-i-gonki",
+   "7.7": "st-revyu-koda-bd-resursy-proizvoditelnost",
+   "7.8": "st-prioritety-zamechaniy-na-revyu",
+   "8.1": "st-modulnye-i-integracionnye-testy",
+   "8.1.1": "tests",
+   "8.1.2": "mock-stub",
+   "8.1.3": "testable-code",
+   "8.1.4": "test-db",
+   "8.2": "st-docker-i-konteynery",
+   "8.2.1": "docker",
+   "8.3": "st-kubernetes-dlya-razrabotchika",
+   "8.3.1": "orchestrator",
+   "8.4": "st-postavka-i-strategii-vykladki",
+   "8.4.1": "ci-cd",
+   "8.5": "st-nablyudaemost-i-opovescheniya",
+   "8.5.1": "observability",
+   "8.6": "st-diagnostika-v-prode",
+   "8.6.1": "linux",
+   "8.7": "st-nagruzochnoe-testirovanie",
+   "8.8": "st-incidenty-i-razbor",
+   "8.9": "st-bezopasnost-v-razrabotke",
+   "8.9.1": "https-tls",
+   "8.9.2": "cors",
+   "8.9.3": "app-security",
+   "9.1": "st-format-otveta-na-upravlencheskiy-keys",
+   "9.2": "st-upravlenie-lyudmi-etalonnye-hody",
+   "9.3": "st-postavka-i-prioritety-etalonnye-hody",
+   "9.4": "st-incidenty-i-tehnicheskie-resheniya-etalonnye-hody",
+   "10.1": "oop",
+   "10.2": "encapsulation",
+   "10.3": "inheritance",
+   "10.4": "virtual-methods",
+   "10.5": "abstract-vs-interface",
+   "10.6": "interface-members",
+   "10.7": "access-modifiers",
+   "10.8": "lsp",
+   "10.9": "solid",
+   "10.10": "dry-kiss-yagni",
+   "10.11": "namespace",
+   "10.12": "datetime",
+   "10.13": "duck-typing",
+   "10.14": "git"
+  }
+ }
+}
