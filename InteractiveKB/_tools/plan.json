@@ -2544,6 +2544,22 @@
    ]
   },
   {
+   "slug": "unit-of-work",
+   "sec": "data",
+   "topic": "ef",
+   "title": "Единица работы (Unit of Work)",
+   "about": "Паттерн и его реализация в EF Core: DbContext копит изменения, SaveChanges — одна транзакция; явная транзакция на несколько сохранений.",
+   "src": [],
+   "needs": [
+    "ef-change-tracking"
+   ],
+   "prio": 44,
+   "kind": "scene",
+   "confuse": [
+    "repository"
+   ]
+  },
+  {
    "slug": "ef-identity",
    "sec": "data",
    "topic": "ef",
