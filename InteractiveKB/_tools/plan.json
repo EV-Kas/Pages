@@ -2281,6 +2281,24 @@
    ]
   },
   {
+   "slug": "explain-reading",
+   "sec": "data",
+   "topic": "indexes",
+   "kind": "scene",
+   "title": "Как читать план запроса (EXPLAIN)",
+   "about": "Дерево узлов, порядок выполнения, скобки оценки и факта, loops, где ушло время.",
+   "src": [
+    "3.3.5"
+   ],
+   "needs": [
+    "query-plan"
+   ],
+   "prio": 36,
+   "confuse": [
+    "plan-nodes"
+   ]
+  },
+  {
    "slug": "plan-nodes",
    "sec": "data",
    "topic": "indexes",
