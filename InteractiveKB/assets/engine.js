@@ -730,6 +730,15 @@
     function Board(props) {
       var b = props.step.board || {};
       var out = [];
+      /* b.reveal — номер столбца, скрытого до нажатия: сначала ответить самому, потом открыть. Состояние живёт до ухода со страницы. */
+      var rs = React.useState({}), shown = rs[0], setShown = rs[1];
+      var hasReveal = typeof b.reveal === "number", sid = props.step.title + "|";
+      function show(k, v) { setShown(function (o) { var n = {}, x; for (x in o) { n[x] = o[x]; } n[k] = v; return n; }); }
+      var allShown = hasReveal && b.rows && b.rows.every(function (r, i) { return shown[sid + i]; });
+      if (hasReveal && b.rows) {
+        out.push(e(M.Button, { key: "rv", size: "small", variant: "outlined", className: "eng-reveal-all", sx: { float: "right", textTransform: "none" },
+          onClick: function () { b.rows.forEach(function (r, i) { show(sid + i, !allShown); }); } }, allShown ? "Скрыть ответы" : "Показать все ответы"));
+      }
       if (b.title) { out.push(e(M.Typography, { key: "t", variant: "h6", component: "div", sx: { mb: 1.5 } }, b.title)); }
       if (b.rows) {
         out.push(e(M.Table, { key: "tb", size: "small", sx: { mb: 2, "& td, & th": { fontSize: 15, lineHeight: 1.45, verticalAlign: "top", py: 1 } } },
@@ -737,8 +746,12 @@
             return e(M.TableCell, { key: i, sx: { fontWeight: 700, color: "text.secondary" } }, h); }))) : null,
           e(M.TableBody, null, b.rows.map(function (r, i) {
             return e(M.TableRow, { key: i }, r.map(function (c, j) {
-              return e(M.TableCell, { key: j, sx: { fontWeight: j === 0 ? 500 : 400, whiteSpace: j === 0 ? "nowrap" : "normal",
-                fontFamily: (b.mono || []).indexOf(j) >= 0 ? "ui-monospace,Menlo,Consolas,monospace" : undefined } }, rich(c)); })); }))));
+              /* b.wrap — первый столбец переносится и ячейки понимают перевод строки; b.widths — ширины столбцов; b.refs — столбцы, где номера разборов становятся ссылками на корпус */
+              return e(M.TableCell, { key: j, sx: { fontWeight: j === 0 ? 500 : 400, whiteSpace: b.wrap ? "pre-line" : (j === 0 ? "nowrap" : "normal"),
+                width: b.widths ? b.widths[j] : undefined,
+                fontFamily: (b.mono || []).indexOf(j) >= 0 ? "ui-monospace,Menlo,Consolas,monospace" : undefined } }, hasReveal && j === b.reveal && !shown[sid + i]
+                  ? e(M.Button, { size: "small", className: "eng-reveal", sx: { textTransform: "none" }, onClick: function () { show(sid + i, true); } }, "Сначала ответь сам · показать ответ")
+                  : (b.refs || []).indexOf(j) >= 0 ? srcRich(c) : rich(c)); })); }))));
       }
       if (b.list) {
         out.push(e(M.Box, { key: "l", component: "ul", sx: { pl: 2.5, mt: 0, mb: 2 } }, b.list.map(function (x, i) {
