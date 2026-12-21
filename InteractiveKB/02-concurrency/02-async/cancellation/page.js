@@ -111,7 +111,7 @@
     s.raw('<g data-steps="2-9"><path d="M742 124V114" fill="none" stroke="#6b7785" stroke-width="1.5" stroke-dasharray="4 4" marker-end="url(#m-ink)"/></g>');
     s.frame("ch", RX, 184, 446, 202, { title: "задачи: кто кого ждёт", steps: "3-9" });
     var NAMES = ["Task Get(id, ct)", "Task LoadAsync(id, ct)", "Task FindAsync(id, ct)", "драйвер базы"];
-    NAMES.forEach(function (nm, i) { s.box("r" + i, RX + 12 + i * 12, 212 + i * 42, 218, 34, { kind: i === 3 ? "soft" : "line", rx: 5, label: nm, size: 14, steps: (i + 3 > 5 ? 5 : i + 3) + "-9" }); });
+    NAMES.forEach(function (nm, i) { s.box("r" + i, RX + 12 + i * 12, 212 + i * 42, 218, 34, { kind: i === 3 ? "soft" : "line", rx: 5, label: nm, size: 14, steps: [3, 4, 4, 5][i] + "-9" }); });
     s.box("th", RX, 398, 446, 46, { kind: "soft", rx: 6, label: "", steps: "3-9" });
     /* состояние по шагам; изменившееся с прошлого шага выделено */
     for (n = 1; n <= 9; n++) {

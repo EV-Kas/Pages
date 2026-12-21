@@ -583,7 +583,7 @@
     function Crumbs() {
       var sec = secOf(ME), tp = topicOf(ME);
       if (!sec || !tp) { return null; }
-      return e(M.Breadcrumbs, { separator: "›", "aria-label": "Где эта страница", sx: { flexShrink: 1000, minWidth: 0, display: { xs: "none", lg: "block" }, ".eng-navopen &": { display: { xs: "none", xl: "block" } }, "& ol": { flexWrap: "nowrap" }, "& li": { minWidth: 0 } } },
+      return e(M.Breadcrumbs, { separator: "›", "aria-label": "Где эта страница", sx: { flexShrink: 1000, minWidth: 0, display: ART ? { xs: "none", xl: "block" } : { xs: "none", lg: "block" }, ".eng-navopen &": { display: { xs: "none", xl: "block" } }, "& ol": { flexWrap: "nowrap" }, "& li": { minWidth: 0 } } },
         e(M.Link, { href: HOME + "#" + sec.id, underline: "hover", color: "text.secondary", variant: "body2", noWrap: true, sx: { display: "block" } }, sec.name),
         e(M.Link, { href: HOME + "#" + sec.id + "/" + tp.id, underline: "hover", color: "text.secondary", variant: "body2", noWrap: true, sx: { display: "block" } }, tp.name),
         e("span", null));
