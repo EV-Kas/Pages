@@ -982,6 +982,85 @@
       LAST = STEPS.length - 1;
       PLAYLAST = (PAGE && PAGE.quiz && PAGE.quiz.length) ? LAST - 1 : LAST; /* автопоказ не заходит в тест */
     }
+    /* ───────────── Схема «от кода»: PAGE.trace ─────────────
+       Страница описывает не рисунок, а данные: код и что происходит с объектами на каждом шаге. Движок сам рисует
+       слева код с подсветкой строк и указателем ▶, справа объекты с полями; изменившееся на шаге выделяет.
+       PAGE.trace = { toggle?: { key, title, options: [{ value, label }] }, build: function (v) { return {
+         codeTitle?, code: ["строка", …] (до 18 строк по 46 символов), bad?: [номера строк красным],
+         objects: [{ id, title, fields: ["поле", …] }],            // порядок = порядок на схеме
+         steps: [{ tag, short, title, p, hl?: [строки], ptr?: строка, set?: { "объект.поле": "значение" }, note?, ask?, web?, unverified?, src, sum?, qa? }]
+       }; } }
+       Значение держится до следующего set; "!текст" — красным, "+текст" — зелёным, null — убрать строку. */
+    function expandTrace(P) {
+      var T = P.trace, B = null, ST = [];
+      function rebuild(v) {
+        B = T.build(v || {}); ST = []; var cur = {};
+        B.steps.forEach(function (st) {
+          var n = {}, k; for (k in cur) { n[k] = cur[k]; }
+          for (k in (st.set || {})) { if (st.set[k] === null) { delete n[k]; } else { n[k] = st.set[k]; } }
+          cur = n; ST.push(n);
+        });
+        P.steps = B.steps.map(function (st) {
+          var o = {}, k; for (k in st) { if (k !== "hl" && k !== "ptr" && k !== "set" && k !== "note") { o[k] = st[k]; } } return o;
+        });
+      }
+      P.size = [900, 492];
+      P.scene = function (s) {
+        var N = B.steps.length, CX = 16, CY = 62, LH = 21, RX = 446, RW = 446, n;
+        s.frame("tr-code", 8, 8, 424, 440, { title: B.codeTitle || "код" });
+        for (n = 1; n <= N; n++) {
+          (function (n) {
+            var st = B.steps[n - 1];
+            s.group({ steps: String(n) }, function () {
+              (st.hl || []).forEach(function (ln) {
+                var bad = (B.bad || []).indexOf(ln) >= 0;
+                s.raw('<rect x="' + (CX - 4) + '" y="' + (CY + (ln - 1) * LH - 15) + '" width="412" height="' + (LH - 1) + '" rx="3" fill="' + (bad ? "#fdecea" : "#e3f2fd") + '"/>');
+              });
+              if (st.ptr) { s.text(CX - 2, CY + (st.ptr - 1) * LH, "▶", { size: 14, tone: "core" }); }
+            });
+          })(n);
+        }
+        B.code.forEach(function (l, i) {
+          var bad = (B.bad || []).indexOf(i + 1) >= 0, cm = /^\s*(\/\/|--)/.test(l);
+          s.text(CX + 16, CY + i * LH, l.replace(/^ +/, function (m) { return m.replace(/ /g, "\u00A0"); }), { size: 14, mono: true, tone: bad ? "err" : cm ? "mute" : undefined, bold: bad });
+        });
+        function first(key) { for (var i = 0; i < N; i++) { if (ST[i][key] !== undefined) { return i + 1; } } return 0; }
+        function live(keys) { /* шаги, на которых хоть одно из полей имеет значение, в виде "2-4,6" */
+          var out = [], a = 0, n;
+          for (n = 1; n <= N + 1; n++) {
+            var on = n <= N && keys.some(function (k) { return ST[n - 1][k] !== undefined; });
+            if (on && !a) { a = n; } else if (!on && a) { out.push(a === n - 1 ? String(a) : a + "-" + (n - 1)); a = 0; }
+          }
+          return out.join(",");
+        }
+        var y = 8;
+        B.objects.forEach(function (ob) {
+          var rows = ob.fields.map(function (f) { return { f: f, key: ob.id + "." + f, from: first(ob.id + "." + f) }; }).filter(function (r) { return r.from; });
+          if (!rows.length) { return; }
+          var from = Math.min.apply(null, rows.map(function (r) { return r.from; })), h = 34 + rows.length * 25;
+          s.frame("tr-" + ob.id, RX, y, RW, h, { title: ob.title, steps: live(rows.map(function (r) { return r.key; })) });
+          rows.forEach(function (r, i) {
+            var ry = y + 50 + i * 25;
+            s.text(RX + 14, ry, r.f, { size: 14, tone: "mute", steps: live([r.key]) });
+            for (var n = r.from; n <= N; n++) {
+              var val = ST[n - 1][r.key]; if (val === undefined) { continue; }
+              var prev = n > 1 ? ST[n - 2][r.key] : val, ch = val !== prev || n === r.from && n > 1;
+              var tone = val.charAt(0) === "!" ? "err" : val.charAt(0) === "+" ? "ok" : ch ? "core" : undefined;
+              s.text(RX + RW - 14, ry, val.replace(/^[!+]/, ""), { size: 14, anchor: "end", steps: String(n), tone: tone, bold: ch || val.charAt(0) === "!" });
+            }
+          });
+          y += h + 10;
+        });
+        B.steps.forEach(function (st, i) { if (st.note) { s.text(450, 478, st.note, { anchor: "middle", steps: String(i + 1), size: 15, tone: st.noteTone }); } });
+      };
+      if (T.toggle) {
+        P.input = { title: T.toggle.title, keepStep: true,
+          fields: [{ key: T.toggle.key, type: "toggle", value: T.toggle.options[0].value, options: T.toggle.options }],
+          apply: function (v) { rebuild(v); return null; } };
+      } else { rebuild({}); }
+    }
+    if (PAGE && PAGE.trace) { expandTrace(PAGE); }
+
     /* Страница со своими входными данными строит шаги функцией: PAGE.input.apply(значения) → текст ошибки или null. */
     if (PAGE && PAGE.input) {
       var init = {};
@@ -1459,7 +1538,7 @@
                 PAGE.input && !isQuiz ? e(InputBar, { onApplied: applied }) : null,
                 isQuiz ? e(Quiz, { answers: answers, onPick: pick, go: go })
                 : BOARD ? e(Board, { step: step })
-                : e(M.Box, { sx: { mx: "auto", transition: "max-width .3s", maxWidth: step.ask ? "calc((100vh - " + (PAGE.input ? 520 : 420) + "px) * " + (SIZE[0] / SIZE[1]).toFixed(3) + ")" : "100%" } },
+                : e(M.Box, { sx: { mx: "auto", transition: "max-width .3s", maxWidth: step.ask && !PAGE.trace ? "calc((100vh - " + (PAGE.input ? 520 : 420) + "px) * " + (SIZE[0] / SIZE[1]).toFixed(3) + ")" : "100%" } },
                     e(Diagram, { key: gen, step: peek && step.flip ? step.flip.to : cur + 1, replayTick: tick }),
                     step.flip ? e(M.Stack, { direction: "row", alignItems: "center", justifyContent: "center", sx: { gap: 1, mt: 0.5 } },
                       e(M.Typography, { variant: "body2", color: "text.secondary" }, "Сравнить на схеме:"),
@@ -1467,7 +1546,7 @@
                           onChange: function (ev, val) { if (val !== null) { setPeek(val === "b"); } } },
                         e(M.ToggleButton, { value: "a", sx: { textTransform: "none", py: 0.25, px: 1.5 } }, step.flip.here),
                         e(M.ToggleButton, { value: "b", sx: { textTransform: "none", py: 0.25, px: 1.5 } }, step.flip.there))) : null),
-                step.ask ? e(Ask, { key: gen + ":" + cur, ask: step.ask }) : null)),
+                step.ask && !PAGE.trace ? e(Ask, { key: gen + ":" + cur, ask: step.ask }) : null)),
             e(M.Card, { variant: "outlined", sx: { display: "flex", flexDirection: "column", maxHeight: { md: "calc(100vh - 184px)" }, minHeight: { md: 344 } } },
               e(M.LinearProgress, { variant: "determinate", value: (cur + 1) / STEPS.length * 100, sx: { flexShrink: 0 } }),
               e(M.CardContent, { sx: { flexGrow: 1, p: 3, overflowY: "auto" } },
@@ -1476,7 +1555,8 @@
                   e(M.Chip, { label: step.tag, size: "small", color: "primary", variant: "outlined" })),
                 e(M.Typography, { variant: "h5", component: "h2", sx: { mb: 2 } }, step.title),
                 e(StepBody, { key: gen + ":" + cur, step: step, prev: cur > 0 ? STEPS[cur - 1] : null, first: cur === 0, last: lastContent && !isQuiz,
-                  answers: answers, onReset: function () { setAnswers({}); } })
+                  answers: answers, onReset: function () { setAnswers({}); } }),
+                step.ask && PAGE.trace ? e(Ask, { key: "a" + gen + ":" + cur, ask: step.ask }) : null
               ),
               e(M.CardActions, { sx: { p: 2, pt: 1, flexShrink: 0 } },
                 e(M.Button, { onClick: function () { go(cur - 1); }, disabled: cur === 0, startIcon: icon("back") }, "Назад"),
