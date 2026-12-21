@@ -293,6 +293,13 @@
       return marks;
     }
     function doneIn(list, marks) { return list.filter(function (p) { return marks[p.slug] === "done"; }).length; }
+    /* сколько вопросов пора повторить: считается по сохранённому расписанию, банк вопросов для этого не нужен */
+    function dueCount() { var n = 0, now = Date.now(), k, all; try { all = JSON.parse(localStorage.getItem("dotnet-q") || "{}") || {}; } catch (err) { all = {}; } for (k in all) { if (all[k] && all[k].due && all[k].due <= now) { n++; } } return n; }
+    function DueBadge() {
+      var s = React.useState(dueCount), n = s[0], setN = s[1];
+      React.useEffect(function () { function on() { setN(dueCount()); } window.addEventListener("dotnet-q", on); return function () { window.removeEventListener("dotnet-q", on); }; }, []);
+      return n ? e(M.Tooltip, { title: "Пора повторить" }, e(M.Chip, { size: "small", color: "primary", label: n, sx: { height: 20, flexShrink: 0 } })) : null;
+    }
     function Dot(props) {
       if (!props.mark) { return null; }
       return e(M.Tooltip, { title: props.mark === "done" ? "Пройдено" : "Повторить" },
@@ -320,8 +327,11 @@
       return e(M.Box, { component: "nav", id: "eng-nav", "aria-label": "Разделы сайта",
           sx: { width: 304, flexShrink: 0, borderRight: 1, borderColor: "divider", bgcolor: "background.paper", position: "sticky", top: 0, alignSelf: "flex-start", height: "100vh", overflowY: "auto" } },
         e(M.List, { dense: true, disablePadding: true, sx: { py: 1 } },
-          e(M.ListItemButton, { component: "a", href: HOME, selected: !PAGE, sx: { pl: 2, py: 0.75 } },
+          e(M.ListItemButton, { component: "a", href: HOME, selected: !PAGE && !window.BANK, sx: { pl: 2, py: 0.75 } },
             e(M.ListItemText, { primary: "Все разделы", primaryTypographyProps: { variant: "body2", fontWeight: 500 }, sx: { my: 0 } })),
+          e(M.ListItemButton, { component: "a", href: ROOT + "train.html", selected: !!window.BANK, sx: { pl: 2, py: 0.75 }, id: "eng-nav-train" },
+            e(M.ListItemText, { primary: "Тренировка", primaryTypographyProps: { variant: "body2", fontWeight: 500 }, sx: { my: 0 } }),
+            e(DueBadge)),
           e(M.Divider, { sx: { my: 0.5 } }),
           SITE.sections.map(function (sec) {
             var all = SITE.pages.filter(function (p) { return p.sec === sec.id; });
@@ -730,9 +740,11 @@
             msg ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, msg) : null)));
     }
     /* Тренировка: открытые вопросы (сам ставишь оценку) и вопросы с вариантами вперемешку; в конце итог и промахи. */
-    function Train() {
+    function Train(props) {
+      props = props || {};
       var q = useQ();
       var s0 = React.useState(function () {
+        if (props.list) { return props.list; }
         var b = bank(), now = Date.now(), st = loadQ();
         /* сначала то, что пора повторить или отмечено, потом остальное; внутри группы порядок случайный */
         return b.map(function (x) { var t = st[x.id] || {}; return { x: x, w: (t.mark || (t.due && t.due <= now) ? 0 : 1) + Math.random() }; })
@@ -747,14 +759,17 @@
       if (i >= list.length) {
         var ok = res.filter(function (r) { return r === "ok"; }).length, miss = list.filter(function (x, k) { return res[k] !== "ok"; });
         return e(M.Box, { sx: wrap }, e(M.Paper, { variant: "outlined", sx: { p: 3 }, id: "eng-train-done" },
-          e(M.Typography, { variant: "overline", color: "text.secondary" }, "Итог тренировки"),
+          e(M.Typography, { variant: "overline", color: "text.secondary" }, "Итог: " + (props.title || "тренировка по теме")),
           e(M.Typography, { variant: "h4", component: "div", sx: { fontWeight: 500, mb: 1 } }, ok + " из " + list.length + " верно"),
           miss.length ? e(M.Typography, { variant: "body1", sx: { mb: 1 } }, "Промахи вернутся в тренировку завтра:") : e(M.Typography, { variant: "body1", color: "success.main" }, "Без промахов. Вопросы вернутся позже, по расписанию повторения."),
-          miss.map(function (x) { return e(M.Stack, { key: x.id, direction: "row", alignItems: "center", sx: { borderBottom: 1, borderColor: "divider", py: 0.5 } },
-            e(M.Typography, { variant: "body2", sx: { flexGrow: 1 } }, rich(x.q)), e(MarkBtn, { id: x.id, st: q[x.id] })); }),
+          miss.map(function (x) { var pg = !PAGE && x.slug ? pageBySlug(x.slug) : null;
+            return e(M.Stack, { key: x.id, direction: "row", alignItems: "center", sx: { borderBottom: 1, borderColor: "divider", py: 0.5, gap: 1 } },
+              e(M.Typography, { variant: "body2", sx: { flexGrow: 1 } }, rich(x.q)),
+              pg ? e(M.Link, { href: pageHref(pg) + "#razbor", target: "_blank", rel: "noopener", variant: "body2", underline: "hover", sx: { flexShrink: 0 } }, "к теме") : null,
+              e(MarkBtn, { id: x.id, st: q[x.id] })); }),
           e(M.Stack, { direction: "row", sx: { gap: 1, mt: 2, flexWrap: "wrap" } },
             miss.length ? e(M.Button, { variant: "outlined", sx: { textTransform: "none" }, id: "eng-mark-misses", onClick: function () { miss.forEach(function (x) { setQ1(x.id, { mark: 1 }); }); } }, "Отметить все промахи «повторить»") : null,
-            e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, onClick: function () { modeApi.set("article"); } }, "К разбору"),
+            e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, onClick: function () { if (props.onExit) { props.onExit(); } else { modeApi.set("article"); } } }, props.onExit ? "К тренировкам" : "К разбору"),
             e(M.Button, { sx: { textTransform: "none" }, onClick: function () { setI(0); setRes([]); } }, "Ещё раз"))));
       }
       var it = list[i], body;
@@ -783,6 +798,8 @@
           e(MarkBtn, { id: it.id, st: q[it.id] })),
         e(M.LinearProgress, { variant: "determinate", value: i / list.length * 100, sx: { mb: 2, height: 4, borderRadius: 2, bgcolor: "action.hover" } }),
         e(M.Typography, { variant: "h5", component: "h2", sx: { fontSize: 22 } }, rich(it.q)),
+        !PAGE && it.slug && pageBySlug(it.slug) ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 0.5 } }, "Тема: ",
+          e(M.Link, { href: pageHref(pageBySlug(it.slug)) + (it.kind === "open" ? "#razbor" : ""), target: "_blank", rel: "noopener", underline: "hover" }, pageBySlug(it.slug).title)) : null,
         body));
     }
     function Topic() {
@@ -797,6 +814,99 @@
           e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { fontSize: 18, minWidth: 0 } }, PAGE.title),
           e(M.Box, { sx: { flexGrow: 1 } }), e(Neighbors), e(Marks)) },
         mode === "article" ? e(ArticleView) : e(Train, { key: "t" }));
+    }
+
+    /* ───────────── Страница «Тренировка» (train.html): экзамен, повторение по расписанию, слабые места, «что спросят» ─────────────
+       Данные — window.BANK из assets/bank.js. Состояние вопросов то же, что на страницах тем: localStorage "dotnet-q". */
+    var TRAIN_URL = ROOT + "train.html";
+    function bankAll() {
+      return (window.BANK ? window.BANK.items : []).map(function (x) {
+        return x.k === "o" ? { id: x.id, kind: "open", q: x.q, html: x.a, art: x.art, level: x.lv, slug: x.s }
+          : { id: x.id, kind: "choice", q: x.q, code: x.code, opts: x.opts, ok: x.ok, why: x.why, slug: x.s };
+      });
+    }
+    function shuffled(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+    /* Экзамен: случайные разборы; с «цепочками» за главным вопросом сразу идут его уточнения; примерно каждый третий вопрос — с вариантами. */
+    function makeExam(pool, n, chain) {
+      var open = pool.filter(function (x) { return x.kind === "open"; }), choice = shuffled(pool.filter(function (x) { return x.kind === "choice"; })), out = [], used = {};
+      function add(x) { if (x && !used[x.id] && out.length < n) { used[x.id] = 1; out.push(x); } }
+      var arts = {}; open.forEach(function (x) { (arts[x.art] = arts[x.art] || []).push(x); });
+      var order = shuffled(Object.keys(arts)), singles = shuffled(open), ci = 0, k = 0;
+      while (out.length < n && (chain ? k < order.length : k < singles.length)) {
+        if (chain) { arts[order[k]].slice(0, 3).forEach(add); } else { add(singles[k]); }
+        k++;
+        if (out.length % 3 === 2 && ci < choice.length) { add(choice[ci++]); }
+      }
+      while (out.length < n && ci < choice.length) { add(choice[ci++]); }
+      return out;
+    }
+    function Trainer() {
+      var q = useQ(), all = React.useMemo(bankAll, []), B = window.BANK;
+      var s1 = React.useState(null), run = s1[0], setRun = s1[1];
+      var s2 = React.useState(0), tab = s2[0], setTab = s2[1];
+      var s3 = React.useState({}), off = s3[0], setOff = s3[1];           /* выключенные разделы */
+      var s4 = React.useState(20), count = s4[0], setCount = s4[1];
+      var s5 = React.useState(true), chain = s5[0], setChain = s5[1];
+      var s6 = React.useState(false), more = s6[0], setMore = s6[1];
+      var now = Date.now(), weakSet = {}; B.weak.forEach(function (s) { weakSet[s] = 1; });
+      function secId(x) { var p = pageBySlug(x.slug || x.s); return p ? p.sec : ""; }
+      var due = all.filter(function (x) { var t = q[x.id]; return t && t.due && t.due <= now; });
+      var marked = all.filter(function (x) { var t = q[x.id]; return t && t.mark; });
+      var weak = all.filter(function (x) { var t = q[x.id] || {}; return t.mark || t.last === "miss" || t.last === "part" || (weakSet[x.slug] && x.kind === "open" && x.level === 0); });
+      var pool = all.filter(function (x) { return !off[secId(x)]; });
+      function start(title, list) { if (list.length) { window.scrollTo(0, 0); setRun({ title: title, list: list, key: Date.now() }); } }
+      var bar = e(React.Fragment, null,
+        e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { mr: 1, fontSize: 18 } }, "Тренировка"),
+        e(M.Box, { sx: { flexGrow: 1 } }),
+        run ? e(M.Button, { size: "small", color: "inherit", sx: { textTransform: "none" }, onClick: function () { setRun(null); } }, "Выйти из прогона") : null);
+      if (run) { return e(Shell, { bar: bar }, e(Train, { key: run.key, list: run.list, title: run.title, onExit: function () { setRun(null); } })); }
+      function card(id, title, n, text, btn, onClick, tone) {
+        return e(M.Paper, { variant: "outlined", sx: { p: 2.5, display: "flex", flexDirection: "column" }, id: id },
+          e(M.Typography, { variant: "overline", color: "text.secondary" }, title),
+          e(M.Typography, { variant: "h3", component: "div", sx: { fontWeight: 500, lineHeight: 1.1, color: n && tone ? tone : "text.primary" } }, n),
+          e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 0.5, mb: 2, flexGrow: 1 } }, text),
+          e(M.Button, { variant: n ? "contained" : "outlined", disabled: !n, disableElevation: true, sx: { textTransform: "none", alignSelf: "flex-start" }, onClick: onClick }, btn));
+      }
+      var top = B.top.filter(function (t) { return !off[secId(t)]; });
+      return e(Shell, { bar: bar },
+        e(M.Container, { maxWidth: "md", sx: { py: 3 } },
+          e(M.Tabs, { value: tab, onChange: function (ev, v) { setTab(v); }, sx: { mb: 2, minHeight: 40 } },
+            e(M.Tab, { label: "Тренировка", sx: { minHeight: 40, textTransform: "none" } }),
+            e(M.Tab, { label: "Что скорее всего спросят", sx: { minHeight: 40, textTransform: "none" }, id: "eng-tab-top" })),
+          e(M.Stack, { direction: "row", sx: { gap: 0.75, flexWrap: "wrap", mb: 2 } },
+            SITE.sections.filter(function (s) { return s.id !== "routes"; }).map(function (s) {
+              var on = !off[s.id];
+              return e(M.Chip, { key: s.id, label: s.name, size: "small", color: on ? "primary" : "default", variant: on ? "filled" : "outlined", className: "eng-sec-chip",
+                onClick: function () { setOff(function (o) { var n = {}, x; for (x in o) { n[x] = o[x]; } n[s.id] = !o[s.id]; return n; }); } });
+            })),
+          tab === 0 ? e(React.Fragment, null,
+            e(M.Box, { sx: { display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr 1fr" }, gap: 2, mb: 2 } },
+              card("eng-due", "Повторить сегодня", due.length, "Вопросы, у которых подошёл срок: промахи возвращаются назавтра, верные ответы — через 1, 3, 7 и 14 дней.", "Повторить", function () { start("Повторение", shuffled(due).slice(0, 40)); }, "primary.main"),
+              card("eng-weak", "Слабые места", weak.length, "Отмеченные флажком, отвеченные неверно или частично и главные вопросы тем из списка «Мои ошибки».", "Тренировать", function () { start("Слабые места", shuffled(weak).slice(0, count)); }, "error.main"),
+              card("eng-marked", "Отмечено «повторить»", marked.length, "Вопросы с флажком. Флажок ставится на вопросе в разборе, в тренировке или на итоге прогона.", "Пройти отмеченные", function () { start("Отмеченные", shuffled(marked).slice(0, 40)); })),
+            e(M.Paper, { variant: "outlined", sx: { p: 2.5 }, id: "eng-exam" },
+              e(M.Typography, { variant: "overline", color: "text.secondary" }, "Экзамен из случайных вопросов"),
+              e(M.Typography, { variant: "body1", sx: { mb: 1.5 } }, "В выбранных разделах " + pool.length + " вопросов: открытые из справочника и с вариантами из тестов схем. Разделы выбираются чипами выше."),
+              e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 2, flexWrap: "wrap" } },
+                e(M.ToggleButtonGroup, { value: count, exclusive: true, size: "small", onChange: function (ev, v) { if (v) { setCount(v); } } },
+                  [10, 20, 30, 50].map(function (n) { return e(M.ToggleButton, { key: n, value: n, sx: { textTransform: "none", px: 1.5 } }, n + " вопросов"); })),
+                e(M.FormControlLabel, { control: e(M.Switch, { checked: chain, size: "small", onChange: function (ev) { setChain(ev.target.checked); } }), label: "цепочками: вопрос и его уточнения подряд" }),
+                e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, id: "eng-exam-go", disabled: !pool.length, onClick: function () { start("Экзамен", makeExam(pool, count, chain)); } }, "Начать экзамен"))),
+            e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 2 } }, "Оценки и расписание хранятся в этом браузере. Перенести на другое устройство: на любой странице темы, вкладка «Разбор», блок «Отметки на другом устройстве»."))
+          : e(React.Fragment, null,
+            e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mb: 1.5 } }, "Частота вопроса по базе hacksobesov, как она записана в справочнике. Это не предсказание, а статистика: чем выше процент, тем чаще вопрос встречается на собеседованиях. Число справа — сколько уточняющих вопросов идёт следом."),
+            e(M.Paper, { variant: "outlined" }, e(M.List, { disablePadding: true }, (more ? top : top.slice(0, 40)).map(function (t, i, arr) {
+              var p = pageBySlug(t.s), st = q[t.num + ":0"], sec = p ? secOf(p) : null;
+              return e(M.ListItem, { key: t.num, divider: i < arr.length - 1, sx: { gap: 1.5, py: 0.75 }, className: "eng-top-row" },
+                e(M.Box, { sx: { width: 52, flexShrink: 0 } },
+                  e(M.Typography, { variant: "body1", sx: { fontWeight: 500 } }, t.p + "%"),
+                  e(M.LinearProgress, { variant: "determinate", value: t.p, sx: { height: 4, borderRadius: 2, bgcolor: "action.hover" } })),
+                e(M.ListItemText, { sx: { minWidth: 0, m: 0 }, primary: p ? e(M.Link, { href: pageHref(p) + "#razbor", underline: "hover" }, t.t) : t.t,
+                  secondary: (sec ? sec.name : "") + (st && st.last ? " · в прошлый раз " + (st.last === "ok" ? "верно" : st.last === "part" ? "частично" : "мимо") : "") }),
+                e(M.Tooltip, { title: "Уточняющих вопросов следом" }, e(M.Chip, { size: "small", variant: "outlined", label: "+" + t.f })),
+                e(MarkBtn, { id: t.num + ":0", st: st }));
+            }))),
+            top.length > 40 && !more ? e(M.Button, { sx: { mt: 1.5, textTransform: "none" }, onClick: function () { setMore(true); } }, "Показать все " + top.length) : null)));
     }
 
     /* ───────────── Главная: разделы → темы → страницы ───────────── */
@@ -845,7 +955,12 @@
                 e(M.Button, { component: "a", href: pageHref(last || first), variant: "contained", disableElevation: true, size: "large", endIcon: icon("fwd"), id: "eng-continue",
                   sx: { textTransform: "none" } }, last ? "Продолжить" : "Начать"),
                 e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, (last || first).title + (lastTopic ? " · " + lastTopic.name : ""))))),
-          e(M.Box, { sx: { mb: 4 } }, e(SearchBox, { inline: true, id: "eng-find-input" })),
+          e(M.Box, { sx: { mb: 2 } }, e(SearchBox, { inline: true, id: "eng-find-input" })),
+          e(M.Paper, { variant: "outlined", sx: { p: 2, mb: 4, display: "flex", alignItems: "center", gap: 2, flexWrap: "wrap" }, id: "eng-home-train" },
+            e(M.Box, { sx: { flexGrow: 1, minWidth: 240 } },
+              e(M.Typography, { variant: "body1", sx: { fontWeight: 500 } }, "Тренировка"),
+              e(M.Typography, { variant: "body2", color: "text.secondary" }, dueCount() ? "Пора повторить вопросов: " + dueCount() + ". Экзамен, слабые места и рейтинг «что спросят»." : "Экзамен из случайных вопросов, повторение по расписанию, слабые места, рейтинг «что скорее всего спросят».")),
+            e(M.Button, { component: "a", href: ROOT + "train.html", variant: "outlined", endIcon: icon("fwd"), sx: { textTransform: "none", flexShrink: 0 } }, "Открыть")),
           e(M.Box, { sx: { display: "grid", gridTemplateColumns: { xs: "1fr", md: "1fr 1fr" }, gap: 3, alignItems: "start" } },
             block("Повторить", String(again.length), again, "Здесь собираются страницы с отметкой «Повторить». Отметка ставится в шапке страницы."),
             block("Недавние", "", recent.slice(0, 5), "Здесь появятся последние открытые страницы.", true)),
@@ -1387,6 +1502,6 @@
       st.textContent = PAGE.css;
       document.head.appendChild(st);
     }
-    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? (ART ? Topic : Lesson) : Index));
+    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? (ART ? Topic : Lesson) : (window.BANK ? Trainer : Index)));
   }
 })();

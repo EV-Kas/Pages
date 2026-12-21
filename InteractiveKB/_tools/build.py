@@ -59,6 +59,8 @@ for base, ds, fs in os.walk(ROOT):
     rel = os.path.relpath(base, ROOT).replace(os.sep, '/')
     if 'page.js' in fs and rel not in known: sys.exit('Папка %s есть, а в plan.json её нет (или она лежит не в своей теме)' % rel)
 open(os.path.join(ROOT, 'home.html'), 'w', encoding='utf-8').write(HOME)
+if os.path.exists(os.path.join(ROOT, 'assets', 'bank.js')):   # страница «Тренировка»: та же оболочка, что у главной, плюс банк вопросов (собирает bank.py)
+    open(os.path.join(ROOT, 'train.html'), 'w', encoding='utf-8').write(HOME.replace('<script src="assets/engine.js', '<script src="assets/bank.js"></script>\n<script src="assets/engine.js').replace('<title>', '<title>Тренировка · '))
 site = {'title': plan['title'], 'sub': plan['sub'], 'sections': plan['sections'], 'pages': pages}
 if plan.get('corpus'): site['corpus'] = plan['corpus']
 open(os.path.join(ROOT, 'assets', 'pages.js'), 'w', encoding='utf-8').write(
