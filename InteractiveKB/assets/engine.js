@@ -610,6 +610,7 @@
        Отметки и расписание повторения по отдельным вопросам: localStorage "dotnet-q" = { id: { mark, box, due, last } }. */
     var ART = window.ARTICLE || null, QKEY = "dotnet-q", DAY = 86400000, STEPS_D = [1, 3, 7, 14];
     var modeApi = { mode: "scheme", set: null };
+    function artHtml(h) { return String(h || "").replace(/href="@@([a-z0-9-]+)"/g, function (m, slug) { var p = pageBySlug(slug); return p ? 'href="' + pageHref(p) + '#razbor"' : ""; }); }
     function loadQ() { try { return JSON.parse(localStorage.getItem(QKEY) || "{}") || {}; } catch (err) { return {}; } }
     function saveQ(all) { try { localStorage.setItem(QKEY, JSON.stringify(all)); } catch (err) {} try { window.dispatchEvent(new Event("dotnet-q")); } catch (err) {} }
     function useQ() {
@@ -631,7 +632,7 @@
     function bank() {
       var out = [];
       (ART || []).forEach(function (a) {
-        out.push({ id: a.num + ":0", kind: "open", q: "Расскажи: " + a.title, html: a.say, art: a.num, level: 0 });
+        if (a.kind !== "st" && a.say) { out.push({ id: a.num + ":0", kind: "open", q: "Расскажи: " + a.title, html: a.say, art: a.num, level: 0 }); }
         a.follow.forEach(function (f, i) { out.push({ id: a.num + ":" + (i + 1), kind: "open", q: f.q, html: f.a, art: a.num, level: 1 }); });
       });
       (PAGE.quiz || []).forEach(function (z, i) { out.push({ id: PAGE.slug + "#" + i, kind: "choice", q: z.q, code: z.code, opts: z.opts, ok: z.ok, why: z.why }); });
@@ -659,7 +660,7 @@
             due || (st && st.last) ? e(M.Typography, { variant: "caption", color: st && st.last === "ok" ? "success.main" : "text.secondary" },
               (st.last === "ok" ? "в прошлый раз верно" : st.last === "part" ? "в прошлый раз частично" : st.last === "miss" ? "в прошлый раз мимо" : "") + (due ? " · " + due : "")) : null),
           e(MarkBtn, { id: it.id, st: st })),
-        open ? e(M.Box, { className: "eng-art", sx: { mt: 0.5, color: "text.primary" }, dangerouslySetInnerHTML: { __html: it.html } })
+        open ? e(M.Box, { className: "eng-art", sx: { mt: 0.5, color: "text.primary" }, dangerouslySetInnerHTML: { __html: artHtml(it.html) } })
           : e(M.Link, { component: "button", variant: "body2", underline: "hover", onClick: function () { setOpen(true); } }, "показать ответ"));
     }
     function exportMarks() {
@@ -681,17 +682,29 @@
     function ArticleView() {
       var q = useQ(), items = bank().filter(function (x) { return x.kind === "open"; }), s = React.useState(""), msg = s[0], setMsg = s[1];
       var fileRef = React.useRef(null);
+      /* диаграммы Mermaid из справочника: библиотека подгружается только на страницах, где они есть */
+      React.useEffect(function () {
+        var nodes = document.querySelectorAll("#eng-article pre.mermaid:not([data-processed])");
+        if (!nodes.length) { return; }
+        function run() { try { window.mermaid.initialize({ startOnLoad: false, theme: "neutral", securityLevel: "strict" }); window.mermaid.run({ nodes: nodes }); } catch (err) {} }
+        if (window.mermaid) { run(); return; }
+        var sc = document.createElement("script"); sc.src = "https://cdnjs.cloudflare.com/ajax/libs/mermaid/10.9.1/mermaid.min.js"; sc.onload = run; document.head.appendChild(sc);
+      }, []);
       return e(M.Box, { sx: { maxWidth: 1400, mx: "auto", p: 2, display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 380px" }, gap: 2, alignItems: "start" } },
         e(M.Paper, { variant: "outlined", sx: { p: { xs: 2, md: 4 } }, id: "eng-article" },
+          ART.length > 1 ? e(M.Box, { sx: { mb: 3, pb: 2, borderBottom: 1, borderColor: "divider" } },
+            e(M.Typography, { variant: "overline", color: "text.secondary", component: "div" }, "На этой странице"),
+            ART.map(function (a) { return e(M.Link, { key: a.num, component: "button", variant: "body2", underline: "hover", sx: { display: "block", textAlign: "left", py: 0.25 },
+              onClick: function () { var el = document.getElementById("art-" + a.num); if (el) { el.scrollIntoView({ block: "start" }); } } }, a.num + " · " + (a.kind === "st" ? "статья: " : "") + a.title); })) : null,
           ART.map(function (a) {
-            return e(M.Box, { key: a.num, component: "article", sx: { mb: 4 } },
-              e(M.Typography, { variant: "overline", color: "text.secondary" }, "Разбор " + a.num + (a.qn ? " · вопрос №" + a.qn + " базы hacksobesov" : "")),
+            return e(M.Box, { key: a.num, id: "art-" + a.num, component: "article", sx: { mb: 5 } },
+              e(M.Typography, { variant: "overline", color: "text.secondary" }, (a.kind === "st" ? "Статья " : "Разбор ") + a.num + (a.qn ? " · вопрос №" + a.qn + " базы hacksobesov" : "")),
               e(M.Typography, { variant: "h4", component: "h2", sx: { mb: 2, fontSize: 28 } }, a.title),
               a.secs.map(function (sec, i) {
                 return e(M.Box, { key: i, component: "section", className: "eng-art " + (sec.cls || ""), sx: { mb: 3 } },
                   e(M.Typography, { variant: "h6", component: "h3", sx: { mb: 1, fontSize: 18 } }, sec.h),
                   sec.follow ? items.filter(function (x) { return x.art === a.num && x.level === 1; }).map(function (it) { return e(QRow, { key: it.id, it: { id: it.id, q: it.q, html: it.html, level: 0 }, q: q }); })
-                    : e("div", { dangerouslySetInnerHTML: { __html: sec.html } }));
+                    : e("div", { dangerouslySetInnerHTML: { __html: artHtml(sec.html) } }));
               }));
           })),
         e(M.Box, { sx: { position: { lg: "sticky" }, top: { lg: 16 }, display: "grid", gap: 2 } },
@@ -700,7 +713,7 @@
               e(M.Typography, { variant: "overline", color: "text.secondary" }, "Спросят ли это"),
               e(M.Stack, { direction: "row", alignItems: "baseline", sx: { gap: 1 } },
                 e(M.Typography, { variant: "h4", component: "div", sx: { fontWeight: 500 } }, a.prob + "%"),
-                e(M.Typography, { variant: "body2", color: "text.secondary" }, "частота вопроса по базе hacksobesov")),
+                e(M.Typography, { variant: "body2", color: "text.secondary" }, ART.length > 1 ? a.title : "частота вопроса по базе hacksobesov")),
               e(M.LinearProgress, { variant: "determinate", value: a.prob, sx: { mt: 1, height: 6, borderRadius: 3, bgcolor: "action.hover" } }));
           }),
           e(M.Paper, { variant: "outlined", sx: { p: 2 } },
@@ -747,7 +760,7 @@
       var it = list[i], body;
       if (it.kind === "open") {
         body = [
-          shown ? e(M.Box, { key: "a", className: "eng-art", sx: { mt: 2, p: 2, bgcolor: "action.hover", borderRadius: 1 }, dangerouslySetInnerHTML: { __html: it.html } })
+          shown ? e(M.Box, { key: "a", className: "eng-art", sx: { mt: 2, p: 2, bgcolor: "action.hover", borderRadius: 1 }, dangerouslySetInnerHTML: { __html: artHtml(it.html) } })
             : e(M.Typography, { key: "h", variant: "body2", color: "text.secondary", sx: { mt: 2 } }, "Ответь вслух, как на собеседовании, потом открой эталон."),
           e(M.Stack, { key: "b", direction: "row", sx: { gap: 1, mt: 2, flexWrap: "wrap" } },
             !shown ? e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, id: "eng-show", onClick: function () { setShown(true); } }, "Показать эталон")
