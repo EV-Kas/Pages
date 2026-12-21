@@ -54,3 +54,30 @@ body{background:#f4f5f7}
   .eng-navopen .MuiToolbar-root .eng-opt{display:none}
   .eng-navopen .MuiToolbar-root .MuiButton-startIcon{margin-right:0;margin-left:0}
 }
+
+/* Полный текст разбора (вкладка «Разбор»): текст справочника как есть, схемы справочника — своими классами */
+.eng-art{font-size:16px;line-height:1.6}
+.eng-art p{margin:0 0 10px;max-width:78ch}
+.eng-art ul,.eng-art ol{margin:0 0 10px;padding-left:22px}
+.eng-art li{margin-bottom:6px;max-width:76ch}
+.eng-art code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;background:#eef1f5;border-radius:4px;padding:1px 5px}
+.eng-art pre{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;line-height:1.5;background:#f5f7fa;border:1px solid #dfe3e8;border-radius:6px;padding:12px 14px;overflow-x:auto;margin:0 0 10px}
+.eng-art pre code{background:none;padding:0;font-size:inherit}
+.eng-art table{border-collapse:collapse;width:100%;font-size:15px}
+.eng-art th,.eng-art td{border-bottom:1px solid #dfe3e8;padding:8px 10px;text-align:left;vertical-align:top}
+.eng-art th{color:#5f6b7a;font-weight:700}
+.eng-art .tw{overflow-x:auto;margin-bottom:10px}
+.eng-art .say{border-left:3px solid #1565c0;padding-left:16px;font-size:17px}
+.eng-art .plain{border-left:3px solid #9aa4b0;padding-left:16px;font-style:italic}
+.eng-art.dont,.eng-art.breaks{border-left:3px solid #c62828;padding-left:16px}
+.eng-art figure{margin:0 0 12px;border:1px solid #dfe3e8;border-radius:6px;padding:14px;overflow-x:auto}
+.eng-art figure svg{display:block;min-width:620px;max-width:100%;height:auto;color:#1f2933;font-family:Roboto,Arial,sans-serif}
+.eng-art figcaption{margin-top:8px;font-size:14px;color:#5f6b7a}
+.eng-art a{color:#1565c0}
+.eng-art .dbox{fill:#fff;stroke:currentColor;stroke-width:1.2}
+.eng-art .dtxt{fill:currentColor;font-size:13px}
+.eng-art .dlab{fill:#5f6b7a;font-size:11.5px}
+.eng-art .darr{stroke:currentColor;stroke-width:1.3;fill:none}
+.eng-art .dacc{fill:#e3f2fd;stroke:#1565c0;stroke-width:1.6}
+.eng-art .dframe{fill:none;stroke:currentColor;stroke-width:1;opacity:.5}
+.eng-art .dbold{font-weight:700}

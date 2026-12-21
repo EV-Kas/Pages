@@ -570,6 +570,7 @@
             e(TopBar, null,
               e(M.Tooltip, { title: (nav ? "Скрыть" : "Показать") + " дерево разделов · клавиша [" },
                 e(M.IconButton, { onClick: toggleNav, size: "small", edge: "start", "aria-label": "Дерево разделов", id: "eng-nav-btn" }, icon("menu", "small"))),
+              e(ModeTabs),
               props.bar,
               !PAGE ? null : e(M.Button, { onClick: function () { setFind(true); }, size: "small", color: "inherit", variant: "outlined", startIcon: icon("search", "small"), id: "eng-search-btn",
                 title: "Поиск по страницам · " + (MAC ? "⌘K" : "Ctrl+K") + " или /", sx: { flexShrink: 0, textTransform: "none", borderColor: "divider", color: "text.secondary", minWidth: 0 } }, e("span", { className: "eng-opt" }, MAC ? "Поиск  ⌘K" : "Поиск  Ctrl K")),
@@ -602,6 +603,187 @@
         e(M.Tooltip, { title: "Страница " + pos + " из " + list.length + " в теме" },
           e(M.Typography, { variant: "caption", color: "text.secondary", sx: { minWidth: 30, textAlign: "center" } }, pos + "/" + list.length)),
         btn(next, "chevR", "Следующая"));
+    }
+
+    /* ───────────── Режимы темы: «Схема», «Разбор», «Тренировка» (прототип) ─────────────
+       Включаются, когда рядом с page.js лежит article.js (window.ARTICLE — полный текст разборов справочника).
+       Отметки и расписание повторения по отдельным вопросам: localStorage "dotnet-q" = { id: { mark, box, due, last } }. */
+    var ART = window.ARTICLE || null, QKEY = "dotnet-q", DAY = 86400000, STEPS_D = [1, 3, 7, 14];
+    var modeApi = { mode: "scheme", set: null };
+    function loadQ() { try { return JSON.parse(localStorage.getItem(QKEY) || "{}") || {}; } catch (err) { return {}; } }
+    function saveQ(all) { try { localStorage.setItem(QKEY, JSON.stringify(all)); } catch (err) {} try { window.dispatchEvent(new Event("dotnet-q")); } catch (err) {} }
+    function useQ() {
+      var s = React.useState(loadQ), q = s[0], setQ = s[1];
+      React.useEffect(function () { function on() { setQ(loadQ()); } window.addEventListener("dotnet-q", on); return function () { window.removeEventListener("dotnet-q", on); }; }, []);
+      return q;
+    }
+    function setQ1(id, patch) { var all = loadQ(), cur = all[id] || {}, k; for (k in patch) { cur[k] = patch[k]; } all[id] = cur; saveQ(all); }
+    function grade(id, res) { /* res: ok | part | miss. Верный ответ отодвигает повтор: через 1, 3, 7, 14 дней; промах возвращает на завтра. */
+      var cur = loadQ()[id] || {}, box = res === "ok" ? Math.min((cur.box || 0) + 1, STEPS_D.length) : 0;
+      setQ1(id, { box: box, last: res, due: Date.now() + (box ? STEPS_D[box - 1] : 1) * DAY });
+    }
+    function dueText(st) {
+      if (!st || !st.due) { return ""; }
+      var d = Math.ceil((st.due - Date.now()) / DAY);
+      return d <= 0 ? "повторить сегодня" : d === 1 ? "повтор завтра" : "повтор через " + d + " дн.";
+    }
+    /* Банк вопросов страницы: главный вопрос разбора, его «что спросят следом» (открытые) и вопросы теста схемы (с вариантами). */
+    function bank() {
+      var out = [];
+      (ART || []).forEach(function (a) {
+        out.push({ id: a.num + ":0", kind: "open", q: "Расскажи: " + a.title, html: a.say, art: a.num, level: 0 });
+        a.follow.forEach(function (f, i) { out.push({ id: a.num + ":" + (i + 1), kind: "open", q: f.q, html: f.a, art: a.num, level: 1 }); });
+      });
+      (PAGE.quiz || []).forEach(function (z, i) { out.push({ id: PAGE.slug + "#" + i, kind: "choice", q: z.q, code: z.code, opts: z.opts, ok: z.ok, why: z.why }); });
+      return out;
+    }
+    function MarkBtn(props) {
+      var on = !!(props.st && props.st.mark);
+      return e(M.Tooltip, { title: on ? "Снять отметку «повторить»" : "Отметить вопрос «повторить»" },
+        e(M.IconButton, { size: "small", color: on ? "primary" : "default", className: "eng-qmark", "aria-pressed": on, "aria-label": "Повторить этот вопрос",
+          onClick: function (ev) { ev.stopPropagation(); setQ1(props.id, { mark: on ? 0 : 1 }); } },
+          e(M.SvgIcon, { fontSize: "small" }, e("path", { d: on ? "M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z" : "M12.36 6l.4 2H18v6h-3.36l-.4-2H7V6h5.36M14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6L14 4z" }))));
+    }
+    function ModeTabs() {
+      if (!ART || !PAGE) { return null; }
+      return e(M.ToggleButtonGroup, { value: modeApi.mode, exclusive: true, size: "small", color: "primary", id: "eng-modes", sx: { flexShrink: 0, "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
+          onChange: function (ev, v) { if (v && modeApi.set) { modeApi.set(v); } } },
+        e(M.ToggleButton, { value: "scheme" }, "Схема"), e(M.ToggleButton, { value: "article" }, "Разбор"), e(M.ToggleButton, { value: "train" }, "Тренировка"));
+    }
+    function QRow(props) {
+      var it = props.it, st = props.q[it.id], s = React.useState(false), open = s[0], setOpen = s[1], due = dueText(st);
+      return e(M.Box, { className: "eng-qrow", sx: { borderBottom: 1, borderColor: "divider", py: 1, pl: it.level ? 2.5 : 0 } },
+        e(M.Stack, { direction: "row", alignItems: "flex-start", sx: { gap: 0.5 } },
+          e(M.Box, { sx: { flexGrow: 1, minWidth: 0, cursor: "pointer" }, onClick: function () { setOpen(!open); } },
+            e(M.Typography, { variant: "body1", sx: { fontWeight: 500 } }, (it.level ? "↳ " : "") + it.q),
+            due || (st && st.last) ? e(M.Typography, { variant: "caption", color: st && st.last === "ok" ? "success.main" : "text.secondary" },
+              (st.last === "ok" ? "в прошлый раз верно" : st.last === "part" ? "в прошлый раз частично" : st.last === "miss" ? "в прошлый раз мимо" : "") + (due ? " · " + due : "")) : null),
+          e(MarkBtn, { id: it.id, st: st })),
+        open ? e(M.Box, { className: "eng-art", sx: { mt: 0.5, color: "text.primary" }, dangerouslySetInnerHTML: { __html: it.html } })
+          : e(M.Link, { component: "button", variant: "body2", underline: "hover", onClick: function () { setOpen(true); } }, "показать ответ"));
+    }
+    function exportMarks() {
+      var data = JSON.stringify({ made: new Date().toISOString(), progress: loadProgress(), questions: loadQ() }, null, 1);
+      var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([data], { type: "application/json" })); a.download = "dotnet-otmetki.json"; a.click();
+    }
+    function importMarks(file, done) {
+      var r = new FileReader();
+      r.onload = function () {
+        try {
+          var d = JSON.parse(r.result), p = loadProgress(), q = loadQ(), k;
+          for (k in (d.progress || {})) { p[k] = d.progress[k]; }
+          for (k in (d.questions || {})) { q[k] = d.questions[k]; }
+          localStorage.setItem(PKEY, JSON.stringify(p)); saveQ(q); window.dispatchEvent(new Event("dotnet-marks")); done("Отметки загружены.");
+        } catch (err) { done("Файл не подошёл: это не файл отметок сайта."); }
+      };
+      r.readAsText(file);
+    }
+    function ArticleView() {
+      var q = useQ(), items = bank().filter(function (x) { return x.kind === "open"; }), s = React.useState(""), msg = s[0], setMsg = s[1];
+      var fileRef = React.useRef(null);
+      return e(M.Box, { sx: { maxWidth: 1400, mx: "auto", p: 2, display: "grid", gridTemplateColumns: { xs: "1fr", lg: "minmax(0,1fr) 380px" }, gap: 2, alignItems: "start" } },
+        e(M.Paper, { variant: "outlined", sx: { p: { xs: 2, md: 4 } }, id: "eng-article" },
+          ART.map(function (a) {
+            return e(M.Box, { key: a.num, component: "article", sx: { mb: 4 } },
+              e(M.Typography, { variant: "overline", color: "text.secondary" }, "Разбор " + a.num + (a.qn ? " · вопрос №" + a.qn + " базы hacksobesov" : "")),
+              e(M.Typography, { variant: "h4", component: "h2", sx: { mb: 2, fontSize: 28 } }, a.title),
+              a.secs.map(function (sec, i) {
+                return e(M.Box, { key: i, component: "section", className: "eng-art " + (sec.cls || ""), sx: { mb: 3 } },
+                  e(M.Typography, { variant: "h6", component: "h3", sx: { mb: 1, fontSize: 18 } }, sec.h),
+                  sec.follow ? items.filter(function (x) { return x.art === a.num && x.level === 1; }).map(function (it) { return e(QRow, { key: it.id, it: { id: it.id, q: it.q, html: it.html, level: 0 }, q: q }); })
+                    : e("div", { dangerouslySetInnerHTML: { __html: sec.html } }));
+              }));
+          })),
+        e(M.Box, { sx: { position: { lg: "sticky" }, top: { lg: 16 }, display: "grid", gap: 2 } },
+          ART.map(function (a) {
+            return a.prob === null ? null : e(M.Paper, { key: a.num, variant: "outlined", sx: { p: 2 } },
+              e(M.Typography, { variant: "overline", color: "text.secondary" }, "Спросят ли это"),
+              e(M.Stack, { direction: "row", alignItems: "baseline", sx: { gap: 1 } },
+                e(M.Typography, { variant: "h4", component: "div", sx: { fontWeight: 500 } }, a.prob + "%"),
+                e(M.Typography, { variant: "body2", color: "text.secondary" }, "частота вопроса по базе hacksobesov")),
+              e(M.LinearProgress, { variant: "determinate", value: a.prob, sx: { mt: 1, height: 6, borderRadius: 3, bgcolor: "action.hover" } }));
+          }),
+          e(M.Paper, { variant: "outlined", sx: { p: 2 } },
+            e(M.Typography, { variant: "overline", color: "text.secondary" }, "Цепочка: что спросят следом"),
+            items.map(function (it) { return e(QRow, { key: it.id, it: it, q: q }); }),
+            e(M.Button, { variant: "contained", disableElevation: true, fullWidth: true, sx: { mt: 2, textTransform: "none" }, id: "eng-go-train", onClick: function () { modeApi.set("train"); } }, "Тренировка по этой теме")),
+          e(M.Paper, { variant: "outlined", sx: { p: 2 } },
+            e(M.Typography, { variant: "overline", color: "text.secondary" }, "Отметки на другом устройстве"),
+            e(M.Stack, { direction: "row", sx: { gap: 1, mt: 0.5, flexWrap: "wrap" } },
+              e(M.Button, { size: "small", variant: "outlined", sx: { textTransform: "none" }, id: "eng-export", onClick: exportMarks }, "Сохранить в файл"),
+              e(M.Button, { size: "small", variant: "outlined", sx: { textTransform: "none" }, onClick: function () { fileRef.current.click(); } }, "Загрузить из файла"),
+              e("input", { type: "file", accept: "application/json,.json", ref: fileRef, style: { display: "none" }, id: "eng-import",
+                onChange: function (ev) { if (ev.target.files[0]) { importMarks(ev.target.files[0], setMsg); ev.target.value = ""; } } })),
+            msg ? e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 1 } }, msg) : null)));
+    }
+    /* Тренировка: открытые вопросы (сам ставишь оценку) и вопросы с вариантами вперемешку; в конце итог и промахи. */
+    function Train() {
+      var q = useQ();
+      var s0 = React.useState(function () {
+        var b = bank(), now = Date.now(), st = loadQ();
+        /* сначала то, что пора повторить или отмечено, потом остальное; внутри группы порядок случайный */
+        return b.map(function (x) { var t = st[x.id] || {}; return { x: x, w: (t.mark || (t.due && t.due <= now) ? 0 : 1) + Math.random() }; })
+          .sort(function (a, c) { return a.w - c.w; }).map(function (o) { return o.x; });
+      }), list = s0[0];
+      var s1 = React.useState(0), i = s1[0], setI = s1[1];
+      var s2 = React.useState(false), shown = s2[0], setShown = s2[1];
+      var s3 = React.useState(null), pick = s3[0], setPick = s3[1];
+      var s4 = React.useState([]), res = s4[0], setRes = s4[1];
+      function next(r) { grade(list[i].id, r); setRes(res.concat([r])); setShown(false); setPick(null); setI(i + 1); }
+      var wrap = { maxWidth: 760, mx: "auto", p: 2 };
+      if (i >= list.length) {
+        var ok = res.filter(function (r) { return r === "ok"; }).length, miss = list.filter(function (x, k) { return res[k] !== "ok"; });
+        return e(M.Box, { sx: wrap }, e(M.Paper, { variant: "outlined", sx: { p: 3 }, id: "eng-train-done" },
+          e(M.Typography, { variant: "overline", color: "text.secondary" }, "Итог тренировки"),
+          e(M.Typography, { variant: "h4", component: "div", sx: { fontWeight: 500, mb: 1 } }, ok + " из " + list.length + " верно"),
+          miss.length ? e(M.Typography, { variant: "body1", sx: { mb: 1 } }, "Промахи вернутся в тренировку завтра:") : e(M.Typography, { variant: "body1", color: "success.main" }, "Без промахов. Вопросы вернутся позже, по расписанию повторения."),
+          miss.map(function (x) { return e(M.Stack, { key: x.id, direction: "row", alignItems: "center", sx: { borderBottom: 1, borderColor: "divider", py: 0.5 } },
+            e(M.Typography, { variant: "body2", sx: { flexGrow: 1 } }, rich(x.q)), e(MarkBtn, { id: x.id, st: q[x.id] })); }),
+          e(M.Stack, { direction: "row", sx: { gap: 1, mt: 2, flexWrap: "wrap" } },
+            miss.length ? e(M.Button, { variant: "outlined", sx: { textTransform: "none" }, id: "eng-mark-misses", onClick: function () { miss.forEach(function (x) { setQ1(x.id, { mark: 1 }); }); } }, "Отметить все промахи «повторить»") : null,
+            e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, onClick: function () { modeApi.set("article"); } }, "К разбору"),
+            e(M.Button, { sx: { textTransform: "none" }, onClick: function () { setI(0); setRes([]); } }, "Ещё раз"))));
+      }
+      var it = list[i], body;
+      if (it.kind === "open") {
+        body = [
+          shown ? e(M.Box, { key: "a", className: "eng-art", sx: { mt: 2, p: 2, bgcolor: "action.hover", borderRadius: 1 }, dangerouslySetInnerHTML: { __html: it.html } })
+            : e(M.Typography, { key: "h", variant: "body2", color: "text.secondary", sx: { mt: 2 } }, "Ответь вслух, как на собеседовании, потом открой эталон."),
+          e(M.Stack, { key: "b", direction: "row", sx: { gap: 1, mt: 2, flexWrap: "wrap" } },
+            !shown ? e(M.Button, { variant: "contained", disableElevation: true, sx: { textTransform: "none" }, id: "eng-show", onClick: function () { setShown(true); } }, "Показать эталон")
+              : [e(M.Button, { key: 1, variant: "outlined", color: "success", sx: { textTransform: "none" }, className: "eng-g-ok", onClick: function () { next("ok"); } }, "Верно"),
+                 e(M.Button, { key: 2, variant: "outlined", sx: { textTransform: "none" }, onClick: function () { next("part"); } }, "Частично"),
+                 e(M.Button, { key: 3, variant: "outlined", color: "error", sx: { textTransform: "none" }, className: "eng-g-miss", onClick: function () { next("miss"); } }, "Мимо")])];
+      } else {
+        body = [
+          it.code ? e("pre", { key: "c", className: "eng-code eng-code-wide", style: { marginTop: 12 } }, it.code) : null,
+          e(M.Stack, { key: "o", sx: { gap: 1, mt: 2 } }, it.opts.map(function (o, k) {
+            var done = pick !== null, col = !done ? "inherit" : k === it.ok ? "success" : k === pick ? "error" : "inherit";
+            return e(M.Button, { key: k, variant: "outlined", color: col, disabled: done && k !== it.ok && k !== pick, className: "eng-opt-btn",
+              sx: { textTransform: "none", justifyContent: "flex-start", textAlign: "left" }, onClick: function () { if (!done) { setPick(k); } } }, rich(o)); })),
+          pick !== null ? e(M.Typography, { key: "w", variant: "body2", sx: { mt: 1.5 }, color: pick === it.ok ? "success.main" : "error.main" }, (pick === it.ok ? "Верно. " : "Неверно. "), e("span", { style: { color: "inherit" } }, rich(it.why || ""))) : null,
+          pick !== null ? e(M.Button, { key: "n", variant: "contained", disableElevation: true, sx: { textTransform: "none", mt: 2 }, id: "eng-next", onClick: function () { next(pick === it.ok ? "ok" : "miss"); } }, "Дальше") : null];
+      }
+      return e(M.Box, { sx: wrap }, e(M.Paper, { variant: "outlined", sx: { p: 3 }, id: "eng-train" },
+        e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1, mb: 1 } },
+          e(M.Typography, { variant: "overline", color: "text.secondary", sx: { flexGrow: 1 } }, "Вопрос " + (i + 1) + " из " + list.length + " · " + (it.kind === "open" ? "открытый" : "с вариантами")),
+          e(MarkBtn, { id: it.id, st: q[it.id] })),
+        e(M.LinearProgress, { variant: "determinate", value: i / list.length * 100, sx: { mb: 2, height: 4, borderRadius: 2, bgcolor: "action.hover" } }),
+        e(M.Typography, { variant: "h5", component: "h2", sx: { fontSize: 22 } }, rich(it.q)),
+        body));
+    }
+    function Topic() {
+      var s = React.useState(function () { var h = location.hash.slice(1); return h === "razbor" ? "article" : h === "trenirovka" ? "train" : "scheme"; }), mode = s[0], setM = s[1];
+      modeApi.mode = mode;
+      modeApi.set = function (m) {
+        try { history.replaceState(null, "", location.pathname + location.search + (m === "article" ? "#razbor" : m === "train" ? "#trenirovka" : "")); } catch (err) {}
+        window.scrollTo(0, 0); setM(m);
+      };
+      if (mode === "scheme") { return e(Lesson); }
+      return e(Shell, { bar: e(React.Fragment, null, e(Crumbs),
+          e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { fontSize: 18, minWidth: 0 } }, PAGE.title),
+          e(M.Box, { sx: { flexGrow: 1 } }), e(Neighbors), e(Marks)) },
+        mode === "article" ? e(ArticleView) : e(Train, { key: "t" }));
     }
 
     /* ───────────── Главная: разделы → темы → страницы ───────────── */
@@ -1192,6 +1374,6 @@
       st.textContent = PAGE.css;
       document.head.appendChild(st);
     }
-    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? Lesson : Index));
+    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? (ART ? Topic : Lesson) : Index));
   }
 })();

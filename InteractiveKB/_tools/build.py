@@ -49,7 +49,10 @@ for p in plan['pages']:
         if ('slug: "%s"' % p['slug']) not in src: sys.exit('%s/page.js: slug не совпадает с папкой' % p['slug'])
         for link in re.findall(r'\[\[([a-z][a-z0-9-]*)(?:\||\]\])', src):
             if link not in slugs: sys.exit('%s/page.js: ссылка [[%s]] на неизвестную страницу' % (p['slug'], link))
-        open(os.path.join(ROOT, path, 'index.html'), 'w', encoding='utf-8').write(SHELL % {'title': p['title']})
+        shell = SHELL % {'title': p['title']}
+        if os.path.exists(os.path.join(ROOT, path, 'article.js')):   # полный текст разборов: включает режимы «Разбор» и «Тренировка»
+            shell = shell.replace('<script src="page.js"></script>', '<script src="page.js"></script>\n<script src="article.js"></script>')
+        open(os.path.join(ROOT, path, 'index.html'), 'w', encoding='utf-8').write(shell)
     pages.append(e)
 known = {e['path'] for e in pages}
 for base, ds, fs in os.walk(ROOT):
