@@ -1845,6 +1845,22 @@
    ]
   },
   {
+   "slug": "pagination-keyset",
+   "sec": "aspnet",
+   "topic": "http-api",
+   "kind": "scene",
+   "title": "Постраничная выдача: OFFSET и выборка по ключу",
+   "about": "Почему дальние страницы медленные, откуда дубли и пропуски, чем заменить offset.",
+   "src": [],
+   "needs": [
+    "btree-index"
+   ],
+   "prio": null,
+   "confuse": [
+    "explain-reading"
+   ]
+  },
+  {
    "slug": "openapi",
    "sec": "aspnet",
    "topic": "http-api",
@@ -1939,6 +1955,22 @@
     "cookie-storage",
     "cors",
     "tls"
+   ]
+  },
+  {
+   "slug": "resource-authorization",
+   "sec": "aspnet",
+   "topic": "security",
+   "kind": "scene",
+   "title": "Авторизация по ресурсу: только владелец",
+   "about": "Почему правило не помещается в атрибут [Authorize]: обработчик и IAuthorizationService.",
+   "src": [],
+   "needs": [
+    "auth-jwt"
+   ],
+   "prio": null,
+   "confuse": [
+    "auth-jwt"
    ]
   },
   {
@@ -3969,6 +4001,17 @@
    "src": [],
    "needs": [],
    "prio": 58
+  },
+  {
+   "slug": "route-weak-spots",
+   "sec": "routes",
+   "topic": "prep-routes",
+   "kind": "sheet",
+   "title": "Маршрут: мои ошибки и пробелы",
+   "about": "46 вопросов из разбора ошибок и страницы сайта, которые их закрывают.",
+   "src": [],
+   "needs": [],
+   "prio": null
   },
   {
    "slug": "management-cases",
