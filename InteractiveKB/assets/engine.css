@@ -110,3 +110,7 @@ body{background:#f4f5f7}
 .eng-map-bang{flex:0 0 20px;height:20px;border-radius:50%;background:#d32f2f;color:#fff;font-weight:700;font-size:13px;line-height:20px;text-align:center}
 @media (prefers-reduced-motion:reduce){.eng-map-item{animation:none}.eng-map-node,.eng-map-link{transition:none}}
 .eng-map-node:focus:not(:focus-visible),.eng-map-fail:focus:not(:focus-visible){outline:none}
+.eng-map-label.minor{font-weight:500;font-size:14px;fill:#3e4c59}
+.eng-map-foot{font:500 14px Roboto,Arial,sans-serif;fill:#1565c0}
+.eng-pick-node{cursor:pointer;outline:none}
+.eng-pick-node:hover rect,.eng-pick-node:focus-visible rect{stroke:#1565c0;stroke-width:2.6;fill:#e3f2fd}

@@ -3467,7 +3467,8 @@
    "needs": [
     "lru-cache"
    ],
-   "prio": 0
+   "prio": 0,
+   "hidden": true
   },
   {
    "slug": "lru-cache",
@@ -3486,7 +3487,8 @@
    "prio": 0,
    "confuse": [
     "caching"
-   ]
+   ],
+   "hidden": true
   },
   {
    "slug": "thread-safe-class",
@@ -3746,7 +3748,8 @@
     "7.8"
    ],
    "needs": [],
-   "prio": 0
+   "prio": 0,
+   "hidden": true
   },
   {
    "slug": "review-before-after",
@@ -3763,7 +3766,8 @@
    "needs": [],
    "confuse": [
     "async-void"
-   ]
+   ],
+   "hidden": true
   },
   {
    "slug": "tests",
@@ -3989,7 +3993,8 @@
    "about": "Порядок страниц для подготовки к секции live coding: приёмы на массивах, структуры данных, конкурентность, ревью.",
    "src": [],
    "needs": [],
-   "prio": 58
+   "prio": 58,
+   "hidden": true
   },
   {
    "slug": "route-system-design",
@@ -4028,7 +4033,8 @@
     "4.8"
    ],
    "needs": [],
-   "prio": 0
+   "prio": 0,
+   "hidden": true
   }
  ],
  "corpus": {

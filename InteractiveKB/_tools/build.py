@@ -38,6 +38,7 @@ for p in plan['pages']:
     e = {k: p[k] for k in ('slug', 'sec', 'topic', 'kind', 'title', 'about', 'needs', 'prio')}
     e['path'] = path
     if p.get('confuse'): e['confuse'] = p['confuse']
+    if p.get('hidden'): e['hidden'] = True   # скрыта: нет в дереве, поиске и тренировке, файлы на месте
     e['ready'] = os.path.exists(js)
     if e['ready']:
         ready += 1

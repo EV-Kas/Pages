@@ -13,8 +13,18 @@
   var ROOT = SELF ? SELF.replace(/assets\/engine\.js.*$/, "") : (PAGE ? "../../../" : "./");
   var fb = document.getElementById("fallback");
   function say(t) { if (fb) { fb.textContent = t; } }
+  /* Скрытые страницы (hidden в plan.json): файлы на месте и открываются по прямой ссылке, но их нет в дереве, поиске, списках и тренировке. */
+  SITE.all = SITE.pages; SITE.pages = SITE.all.filter(function (p) { return !p.hidden; });
+  (function () {
+    var live = {}; SITE.pages.forEach(function (p) { live[p.sec + "/" + p.topic] = 1; });
+    SITE.sections = SITE.sections.map(function (sec) {
+      var c = {}, k; for (k in sec) { c[k] = sec[k]; }
+      c.topics = sec.topics.filter(function (t) { return live[sec.id + "/" + t.id]; });
+      return c;
+    }).filter(function (sec) { return sec.topics.length || !SITE.all.some(function (p) { return p.sec === sec.id; }); });
+  })();
   function pageBySlug(slug) {
-    for (var i = 0; i < SITE.pages.length; i++) { if (SITE.pages[i].slug === slug) { return SITE.pages[i]; } }
+    for (var i = 0; i < SITE.all.length; i++) { if (SITE.all[i].slug === slug) { return SITE.all[i]; } }
     return null;
   }
   function pageHref(p) { return ROOT + p.path + "/index.html"; }
@@ -647,6 +657,7 @@
         a.follow.forEach(function (f, i) { out.push({ id: a.num + ":" + (i + 1), kind: "open", q: f.q, html: f.a, art: a.num, level: 1 }); });
       });
       (PAGE.quiz || []).forEach(function (z, i) { out.push({ id: PAGE.slug + "#" + i, kind: "choice", q: z.q, code: z.code, opts: z.opts, ok: z.ok, why: z.why }); });
+      ((window.MAP || {}).tasks || []).forEach(function (t, i) { out.push({ id: PAGE.slug + "@" + i, kind: "map", q: t.q, ok: t.ok, why: t.why }); });
       return out;
     }
     function MarkBtn(props) {
@@ -784,6 +795,13 @@
               : [e(M.Button, { key: 1, variant: "outlined", color: "success", sx: { textTransform: "none" }, className: "eng-g-ok", onClick: function () { next("ok"); } }, "Верно"),
                  e(M.Button, { key: 2, variant: "outlined", sx: { textTransform: "none" }, onClick: function () { next("part"); } }, "Частично"),
                  e(M.Button, { key: 3, variant: "outlined", color: "error", sx: { textTransform: "none" }, className: "eng-g-miss", onClick: function () { next("miss"); } }, "Мимо")])];
+      } else if (it.kind === "map") {
+        var hit = pick !== null && it.ok.indexOf(pick) >= 0;
+        body = [
+          e(M.Typography, { key: "h", variant: "body2", color: "text.secondary", sx: { mt: 1 } }, "Щёлкните нужную часть схемы."),
+          e(MapPick, { key: "m", pick: pick, ok: it.ok, onPick: function (id) { if (pick === null) { setPick(id); } } }),
+          pick !== null ? e(M.Typography, { key: "w", variant: "body2", sx: { mt: 1.5 }, color: hit ? "success.main" : "error.main" }, (hit ? "Верно. " : "Неверно. "), e("span", { style: { color: "rgba(0,0,0,0.87)" } }, rich(it.why))) : null,
+          pick !== null ? e(M.Button, { key: "n", variant: "contained", disableElevation: true, sx: { textTransform: "none", mt: 2 }, id: "eng-next", onClick: function () { next(hit ? "ok" : "miss"); } }, "Дальше") : null];
       } else {
         body = [
           it.code ? e("pre", { key: "c", className: "eng-code eng-code-wide", style: { marginTop: 12 } }, it.code) : null,
@@ -796,7 +814,7 @@
       }
       return e(M.Box, { sx: wrap }, e(M.Paper, { variant: "outlined", sx: { p: 3 }, id: "eng-train" },
         e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1, mb: 1 } },
-          e(M.Typography, { variant: "overline", color: "text.secondary", sx: { flexGrow: 1 } }, "Вопрос " + (i + 1) + " из " + list.length + " · " + (it.kind === "open" ? "открытый" : "с вариантами")),
+          e(M.Typography, { variant: "overline", color: "text.secondary", sx: { flexGrow: 1 } }, "Вопрос " + (i + 1) + " из " + list.length + " · " + (it.kind === "open" ? "открытый" : it.kind === "map" ? "на схеме" : "с вариантами")),
           e(MarkBtn, { id: it.id, st: q[it.id] })),
         e(M.LinearProgress, { variant: "determinate", value: i / list.length * 100, sx: { mb: 2, height: 4, borderRadius: 2, bgcolor: "action.hover" } }),
         e(M.Typography, { variant: "h5", component: "h2", sx: { fontSize: 22 } }, rich(it.q)),
@@ -811,12 +829,41 @@
          fails: [{ id, at: id узла, title, p: [..], step, src }],
          plays: [{ id, title, beats: [{ on: [id узлов и связей], move: { link, label }, items: { узел: [..] }, text, step }] }] }
        step — номер шага на вкладке «Код»: кнопка открывает его. */
-    var MAPC = { ink: ["#ffffff", "#5f6b7a"], core: ["#e3f2fd", "#1565c0"], soft: ["#f5f7fa", "#b8c2cf"], ok: ["#e8f5e9", "#2e7d32"], frame: ["none", "#b8c2cf"] };
+    var MAPC = { minor: ["#ffffff", "#9aa5b1"], ink: ["#ffffff", "#5f6b7a"], core: ["#e3f2fd", "#1565c0"], soft: ["#f5f7fa", "#b8c2cf"], ok: ["#e8f5e9", "#2e7d32"], frame: ["none", "#b8c2cf"] };
     function mapEdge(n, tx, ty) {
       var cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = tx - cx, dy = ty - cy;
       if (!dx && !dy) { return [cx, cy]; }
       var k = Math.min(dx ? (n.w / 2) / Math.abs(dx) : 1e9, dy ? (n.h / 2) / Math.abs(dy) : 1e9);
       return [cx + dx * k, cy + dy * k];
+    }
+    /* задание на схеме: та же картина без содержимого, ответ — щелчок по части. MAP.tasks = [{ q, ok: [id узлов], why }] */
+    function MapPick(props) {
+      var D = window.MAP, byId = {}, kids = [];
+      D.nodes.forEach(function (n) { byId[n.id] = n; });
+      D.links.forEach(function (l) {
+        var A = byId[l.a], B = byId[l.b];
+        var a = l.aAt || mapEdge(A, B.x + B.w / 2, B.y + B.h / 2), b = l.bAt || mapEdge(B, A.x + A.w / 2, A.y + A.h / 2);
+        kids.push(e("line", { key: l.id, x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#9aa5b1", strokeWidth: 1.4, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#pick-arrow)" }));
+      });
+      D.nodes.forEach(function (n) {
+        var frame = n.kind === "frame", done = props.pick !== null, right = done && props.ok.indexOf(n.id) >= 0, wrong = done && props.pick === n.id && !right;
+        var stroke = right ? "#2e7d32" : wrong ? "#d32f2f" : frame ? "#b8c2cf" : "#5f6b7a", fill = frame ? "none" : right ? "#e8f5e9" : wrong ? "#ffebee" : "#ffffff";
+        kids.push(e("g", { key: n.id, id: "pick-" + n.id, className: frame || done ? undefined : "eng-pick-node", tabIndex: frame || done ? undefined : 0, role: frame ? undefined : "button", "aria-label": n.label,
+            onClick: frame ? undefined : function () { props.onPick(n.id); },
+            onKeyDown: frame ? undefined : function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); props.onPick(n.id); } } },
+          e("rect", { x: n.x, y: n.y, width: n.w, height: n.h, rx: 8, fill: fill, stroke: stroke, strokeWidth: right || wrong ? 2.6 : frame ? 1 : 1.6, strokeDasharray: frame ? "6 5" : undefined }),
+          frame ? e("text", { x: n.x + 16, y: n.y + 24, className: "eng-map-sub" }, n.label)
+            : e("text", { x: n.x + n.w / 2, y: n.y + n.h / 2 + 6, textAnchor: "middle", className: "eng-map-label" }, n.label)));
+      });
+      return e("svg", { viewBox: "0 0 " + D.size[0] + " " + D.size[1], id: "eng-pick", style: { width: "100%", height: "auto", display: "block", marginTop: 8 } },
+        e("defs", null, e("marker", { id: "pick-arrow", viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, e("path", { d: "M0 0 L10 5 L0 10 z", fill: "#9aa5b1" }))),
+        kids);
+    }
+    /* место на схеме для шага кода: первый кадр, у которого step равен номеру шага */
+    function mapSpot(n) {
+      if (!MAPD) { return null; }
+      for (var i = 0; i < MAPD.plays.length; i++) { for (var j = 0; j < MAPD.plays[i].beats.length; j++) { if (MAPD.plays[i].beats[j].step === n) { return { play: i, beat: j }; } } }
+      return null;
     }
     function MapView() {
       var D = MAPD, W = D.size[0], H = D.size[1], byId = {};
@@ -825,6 +872,13 @@
       var s2 = React.useState(-1), bi = s2[0], setBi = s2[1];          /* -1 — вся картина */
       var s3 = React.useState(false), run = s3[0], setRun = s3[1];
       var s4 = React.useState(null), sel = s4[0], setSel = s4[1];      /* { t: "node" | "fail", id } */
+      var s5 = React.useState("how"), vmode = s5[0], setVmode = s5[1];  /* режим всей схемы: how — как работает, fail — где ломается */
+      var s6 = React.useState(false), briefOn = s6[0], setBriefOn = s6[1];
+      var hasFails = (D.fails || []).length > 0;
+      React.useEffect(function () {   /* пришли по ссылке «на схеме» с шага кода */
+        var f = modeApi.focus; modeApi.focus = null;
+        if (f) { setPi(f.play); setBi(f.beat); setVmode(D.plays[f.play].fail ? "fail" : "how"); }
+      }, []);
       var play = D.plays[pi], beats = play.beats, beat = bi >= 0 ? beats[bi] : null;
       var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       React.useEffect(function () {
@@ -835,6 +889,9 @@
       function step(d) { setRun(false); setBi(Math.max(-1, Math.min(beats.length - 1, bi + d))); }
       function toggle() { if (run) { setRun(false); return; } if (bi >= beats.length - 1) { setBi(0); } else if (bi < 0) { setBi(0); } setRun(true); }
       function pickPlay(i) { setPi(i); setBi(0); setRun(!calm); setSel(null); }
+      function firstPlay(m) { for (var i = 0; i < D.plays.length; i++) { if (!!D.plays[i].fail === (m === "fail")) { return i; } } return 0; }
+      function pickMode(m) { setVmode(m); setRun(false); setBi(-1); setSel(null); setPi(firstPlay(m)); }
+      var failAt = {}; (D.fails || []).forEach(function (f) { failAt[f.at] = 1; });
       React.useEffect(function () {
         function onKey(ev) {
           var tg = ev.target && ev.target.tagName;
@@ -848,7 +905,7 @@
         document.addEventListener("keydown", onKey);
         return function () { document.removeEventListener("keydown", onKey); };
       });
-      function lit(id) { return !beat || (beat.on || []).indexOf(id) >= 0; }
+      function lit(id) { if (!beat) { return vmode !== "fail" || !!failAt[id]; } return (beat.on || []).indexOf(id) >= 0; }
       function ends(l) {
         var a = byId[l.a], b = byId[l.b];
         var pa = l.aAt || mapEdge(a, (l.bAt || [b.x + b.w / 2])[0], l.bAt ? l.bAt[1] : b.y + b.h / 2);
@@ -866,12 +923,18 @@
       /* ── картина ── */
       var kids = [];
       D.nodes.forEach(function (n) {
-        var c = MAPC[n.kind || "ink"], on = lit(n.id), picked = sel && sel.t === "node" && sel.id === n.id, frame = n.kind === "frame";
+        var c = MAPC[n.kind || "ink"], on = lit(n.id), picked = sel && sel.t === "node" && sel.id === n.id, frame = n.kind === "frame", minor = n.kind === "minor";
+        var hot = vmode === "fail" && failAt[n.id] && !beat;
         var items = (beat && beat.items && beat.items[n.id]) || n.items || [], inner = [];
-        inner.push(e("rect", { key: "r", x: n.x, y: n.y, width: n.w, height: n.h, rx: 10, fill: c[0], stroke: c[1], strokeWidth: picked ? 3 : frame ? 1 : 1.6, strokeDasharray: frame ? "6 5" : undefined }));
+        inner.push(e("rect", { key: "r", x: n.x, y: n.y, width: n.w, height: n.h, rx: 10, fill: c[0], stroke: hot ? "#d32f2f" : c[1], strokeWidth: picked ? 3 : hot ? 2.4 : frame || minor ? 1 : 1.6, strokeDasharray: frame ? "6 5" : undefined }));
         if (frame) { inner.push(e("text", { key: "t", x: n.x + 14, y: n.y + 22, className: "eng-map-sub" }, n.label)); }
         else {
-          inner.push(e("text", { key: "t", x: n.x + n.w / 2, y: n.y + 24, textAnchor: "middle", className: "eng-map-label" }, n.label));
+          inner.push(e("text", { key: "t", x: n.x + n.w / 2, y: n.y + 24, textAnchor: "middle", className: minor ? "eng-map-label minor" : "eng-map-label" }, n.label));
+          (n.foot || []).forEach(function (ft, i) {
+            var fy = n.y + n.h - 12 - ((n.foot.length - 1 - i) * 20);
+            inner.push(e("text", { key: "f" + i, x: n.x + n.w / 2, y: fy, textAnchor: "middle", className: "eng-map-foot" }, ft));
+          });
+          if (n.foot) { inner.push(e("line", { key: "fl", x1: n.x + 12, x2: n.x + n.w - 12, y1: n.y + n.h - 12 - n.foot.length * 20 + 2, y2: n.y + n.h - 12 - n.foot.length * 20 + 2, stroke: c[1], strokeWidth: 0.8, opacity: 0.45 })); }
           if (n.sub) { inner.push(e("text", { key: "s", x: n.x + n.w / 2, y: n.y + 44, textAnchor: "middle", className: "eng-map-sub" }, n.sub)); }
           items.forEach(function (it, i) {
             var bad = it.charAt(0) === "!", good = it.charAt(0) === "+", txt = bad || good ? it.slice(1) : it, iy = n.y + 58 + i * 28;
@@ -880,14 +943,14 @@
               e("text", { x: n.x + n.w / 2, y: iy + 16.5, textAnchor: "middle", className: "eng-map-chip", fill: bad ? "#b71c1c" : good ? "#1b5e20" : "#1f2933", textDecoration: bad ? "line-through" : undefined }, txt)));
           });
         }
-        kids.push(e("g", { key: n.id, id: "map-" + n.id, className: "eng-map-node" + (frame ? " frame" : ""), opacity: on || frame ? 1 : 0.28, tabIndex: frame || !n.info ? undefined : 0, role: frame || !n.info ? undefined : "button", "aria-label": n.label,
+        kids.push(e("g", { key: n.id, id: "map-" + n.id, className: "eng-map-node" + (frame ? " frame" : ""), opacity: on || frame ? 1 : 0.5, tabIndex: frame || !n.info ? undefined : 0, role: frame || !n.info ? undefined : "button", "aria-label": n.label,
           onClick: frame || !n.info ? undefined : function () { setRun(false); setSel({ t: "node", id: n.id }); },
           onKeyDown: frame || !n.info ? undefined : function (ev) { if (ev.key === "Enter") { setSel({ t: "node", id: n.id }); } } }, inner));
       });
       D.links.forEach(function (l) {
         var pe = ends(l), a = pe[0], b = pe[1], on = lit(l.id), col = l.tone === "err" ? "#d32f2f" : l.tone === "ok" ? "#2e7d32" : beat && on ? "#1565c0" : "#5f6b7a";
         var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lw = l.label ? l.label.length * 7.4 + 12 : 0;
-        kids.push(e("g", { key: l.id, opacity: on ? 1 : 0.22, className: "eng-map-link" },
+        kids.push(e("g", { key: l.id, opacity: on ? 1 : 0.35, className: "eng-map-link" },
           e("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, strokeWidth: beat && on ? 2.6 : 1.6, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#map-arrow-" + (l.tone === "err" ? "e" : l.tone === "ok" ? "o" : beat && on ? "p" : "n") + ")" }),
           l.label ? e("rect", { x: mx - lw / 2 + (l.dx || 0), y: my - 11 + (l.dy || 0), width: lw, height: 21, rx: 4, fill: "#ffffff" }) : null,
           l.label ? e("text", { x: mx + (l.dx || 0), y: my + 4.5 + (l.dy || 0), textAnchor: "middle", className: "eng-map-sub", fill: col }, l.label) : null));
@@ -929,17 +992,24 @@
           e(M.Typography, { variant: "h6", component: "h2", sx: { fontSize: 20 } }, fail.title), paras(fail.p), codeBtn(fail.step),
           fail.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1.5 } }, rich(fail.src)) : null);
       } else {
-        info = e(React.Fragment, null,
-          e(M.Typography, { variant: "overline", color: "primary", component: "div", sx: { lineHeight: 1.4 } }, "Как это работает"),
-          e(M.Typography, { variant: "body1", sx: { mt: 0.5, lineHeight: 1.55 } }, rich(D.lead)),
-          e(M.Typography, { variant: "subtitle2", sx: { mt: 2 } }, "Части схемы"),
-          e(M.Box, { sx: { display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.75 } }, D.nodes.filter(function (n) { return n.info; }).map(function (n) {
-            return e(M.Chip, { key: n.id, label: n.label, size: "small", variant: "outlined", clickable: true, onClick: function () { setRun(false); setSel({ t: "node", id: n.id }); } }); })),
-          (D.fails || []).length ? e(M.Typography, { variant: "subtitle2", color: "error", sx: { mt: 2 } }, "Где ломается") : null,
-          (D.fails || []).map(function (f) {
-            return e(M.Box, { key: f.id, className: "eng-map-failrow", onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); } },
-              e("span", { className: "eng-map-bang" }, "!"), e(M.Typography, { variant: "body2", component: "span" }, f.title)); }),
-          e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 2 } }, "Щёлкните часть схемы или красную метку. Пробел — проиграть, ← → — по кадрам."),
+        var failList = (D.fails || []).map(function (f, k) {
+          return e(M.Box, { key: f.id, className: "eng-map-failrow", onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); } },
+            e("span", { className: "eng-map-bang" }, "!"),
+            e(M.Box, null, e(M.Typography, { variant: "body1", component: "div", sx: { fontWeight: 500 } }, f.title),
+              f.main ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div" }, "главный сбой: есть проигрывание") : null)); });
+        info = vmode === "fail" ? e(React.Fragment, null,
+          e(M.Typography, { variant: "overline", color: "error", component: "div", sx: { lineHeight: 1.4 } }, "Где ломается"),
+          e(M.Typography, { variant: "body2", color: "text.secondary", sx: { mt: 0.5, mb: 1 } }, "Места сбоев подсвечены на схеме. Щёлкните сбой, чтобы увидеть причину, признаки и что делать."),
+          failList,
+          D.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 2 } }, rich(D.src)) : null)
+        : e(React.Fragment, null,
+          e(M.Typography, { variant: "overline", color: "primary", component: "div", sx: { lineHeight: 1.4 } }, "Коротко"),
+          e(M.Typography, { variant: "body1", sx: { mt: 0.5, lineHeight: 1.55, fontWeight: 500 } }, rich(D.lead)),
+          (D.rules || []).length ? e(M.Box, { component: "ol", id: "eng-map-rules", sx: { pl: 2.5, mt: 1.5, mb: 0, "& li": { mb: 1, lineHeight: 1.5 } } },
+            D.rules.map(function (r, k) { return e("li", { key: k }, e(M.Typography, { variant: "body1", component: "span" }, rich(r))); })) : null,
+          PAGE.brief && PAGE.brief.length ? e(M.Link, { component: "button", variant: "body2", underline: "hover", id: "eng-map-brief", sx: { mt: 1 }, onClick: function () { setBriefOn(!briefOn); } }, briefOn ? "Скрыть ответ за 30 секунд" : "Ответ за 30 секунд") : null,
+          briefOn ? PAGE.brief.map(function (b, k) { return e(M.Typography, { key: k, variant: "body2", sx: { mt: 1, lineHeight: 1.55 } }, rich(b.text)); }) : null,
+          e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 2 } }, "Определение части — по щелчку на схеме. Пробел — проиграть, ← → — по кадрам."),
           D.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1 } }, rich(D.src)) : null);
       }
       /* ── соседние темы ── */
@@ -953,10 +1023,13 @@
       return e(M.Box, { id: "eng-mapview", sx: { display: "flex", gap: 2, p: 2, alignItems: "stretch" } },
         e(M.Paper, { variant: "outlined", sx: { flexGrow: 1, minWidth: 0, p: 2, display: "flex", flexDirection: "column" } },
           e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1, flexWrap: "wrap", mb: 1 } },
-            e(M.Typography, { variant: "body2", color: "text.secondary" }, "Проиграть:"),
-            e(M.ToggleButtonGroup, { value: bi >= 0 ? pi : null, exclusive: true, size: "small", color: "primary", id: "eng-map-plays", sx: { "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
+            hasFails ? e(M.ToggleButtonGroup, { value: vmode, exclusive: true, size: "small", id: "eng-map-mode", sx: { "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
+                onChange: function (ev, v) { if (v) { pickMode(v); } } },
+              e(M.ToggleButton, { value: "how", color: "primary" }, "Как работает"), e(M.ToggleButton, { value: "fail", color: "error" }, "Где ломается")) : null,
+            e(M.Typography, { variant: "body2", color: "text.secondary", sx: { ml: hasFails ? 1 : 0 } }, "Проиграть:"),
+            e(M.ToggleButtonGroup, { value: bi >= 0 ? pi : null, exclusive: true, size: "small", color: vmode === "fail" ? "error" : "primary", id: "eng-map-plays", sx: { "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
                 onChange: function (ev, v) { if (v !== null) { pickPlay(v); } else { pickPlay(pi); } } },
-              D.plays.map(function (p, i) { return e(M.ToggleButton, { key: p.id, value: i }, p.title); })),
+              D.plays.map(function (p, i) { return !!p.fail === (vmode === "fail") ? e(M.ToggleButton, { key: p.id, value: i }, p.title) : null; })),
             e(M.Box, { sx: { flexGrow: 1 } }),
             e(M.Button, { size: "small", id: "eng-map-all", disabled: bi < 0, sx: { textTransform: "none" }, onClick: function () { setRun(false); setBi(-1); } }, "Вся картина")),
           svg,
@@ -971,7 +1044,7 @@
               e(M.Typography, { variant: "body1", sx: { mt: 0.75, lineHeight: 1.5, maxWidth: "95ch" } }, rich(beat.text)))
             : e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1.5 } },
                 e(M.Button, { variant: "contained", disableElevation: true, id: "eng-map-play", sx: { textTransform: "none" }, onClick: function () { pickPlay(pi); } }, "Проиграть: " + play.title),
-                e(M.Typography, { variant: "body2", color: "text.secondary" }, "Вся картина целиком. Проигрывание покажет по кадрам, что куда идёт."))),
+                e(M.Typography, { variant: "body2", color: "text.secondary" }, vmode === "fail" ? "Подсвечены места, где механизм ломается." : "Вся картина целиком. Проигрывание покажет по кадрам, что куда идёт."))),
           e(M.Box, { id: "eng-map-near", sx: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mt: 1, pt: 1, borderTop: 1, borderColor: "divider" } }, side("Опирается на", needs, false), side("Дальше", next, true))),
         e(M.Paper, { variant: "outlined", id: "eng-map-info", sx: { width: 360, flexShrink: 0, p: 2.5, alignSelf: "flex-start", maxHeight: "calc(100vh - 100px)", overflowY: "auto" } }, info,
           e(M.Button, { fullWidth: true, variant: "outlined", sx: { textTransform: "none", mt: 2.5 }, id: "eng-map-tocode", onClick: function () { goCode(1); } }, "Разобрать по коду, шаг за шагом")));
@@ -984,6 +1057,7 @@
       }), mode = s[0], setM = s[1];
       modeApi.mode = mode;
       modeApi.set = function (m, step) {
+        if (m === "map") { modeApi.focus = step && typeof step === "object" ? step : null; }
         var tail = m === "article" ? "#razbor" : m === "train" ? "#trenirovka" : m === "scheme" ? (step ? "#" + step : MAPD ? "#kod" : "") : "";
         try { history.replaceState(null, "", location.pathname + location.search + tail); } catch (err) {}
         window.scrollTo(0, 0); setM(m);
@@ -999,7 +1073,7 @@
        Данные — window.BANK из assets/bank.js. Состояние вопросов то же, что на страницах тем: localStorage "dotnet-q". */
     var TRAIN_URL = ROOT + "train.html";
     function bankAll() {
-      return (window.BANK ? window.BANK.items : []).map(function (x) {
+      return (window.BANK ? window.BANK.items : []).filter(function (x) { var pg = pageBySlug(x.s); return !pg || !pg.hidden; }).map(function (x) {
         return x.k === "o" ? { id: x.id, kind: "open", q: x.q, html: x.a, art: x.art, level: x.lv, slug: x.s }
           : { id: x.id, kind: "choice", q: x.q, code: x.code, opts: x.opts, ok: x.ok, why: x.why, slug: x.s };
       });
@@ -1730,7 +1804,8 @@
               e(M.LinearProgress, { variant: "determinate", value: (cur + 1) / STEPS.length * 100, sx: { flexShrink: 0 } }),
               e(M.CardContent, { sx: { flexGrow: 1, p: 3, overflowY: "auto" } },
                 e(M.Stack, { direction: "row", justifyContent: "space-between", alignItems: "center", sx: { mb: 2 } },
-                  e(M.Typography, { variant: "body2", color: "text.secondary" }, "Шаг " + (cur + 1) + " из " + STEPS.length),
+                  e(M.Box, null, e(M.Typography, { variant: "body2", color: "text.secondary", component: "span" }, "Шаг " + (cur + 1) + " из " + STEPS.length),
+                    mapSpot(cur + 1) ? e(M.Link, { component: "button", variant: "body2", underline: "hover", id: "eng-to-map", sx: { ml: 1.5, verticalAlign: "baseline" }, onClick: function () { modeApi.set("map", mapSpot(cur + 1)); } }, "на схеме") : null),
                   e(M.Chip, { label: step.tag, size: "small", color: "primary", variant: "outlined" })),
                 e(M.Typography, { variant: "h5", component: "h2", sx: { mb: 2 } }, step.title),
                 e(StepBody, { key: gen + ":" + cur, step: step, prev: cur > 0 ? STEPS[cur - 1] : null, first: cur === 0, last: lastContent && !isQuiz,
