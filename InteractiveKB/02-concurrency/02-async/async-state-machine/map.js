@@ -79,10 +79,10 @@
     ],
     links: [],
     fails: [
-      { id: "f-block", at: "tl", xy: [535, 34], main: true, title: "Внутри стоит .Result или .Wait()", step: 7, p: [
+      { id: "f-block", at: "tl", lane: "p1", main: true, title: "Внутри стоит .Result или .Wait()", step: 7, p: [
         "Метод помечен `async`, но внутри стоит `.Result` или `.Wait()`. Автомат есть, а поток всё равно занят: он стоит и ждёт задачу.",
         "Под нагрузкой так заканчиваются потоки пула: [[pool-starvation]]."] },
-      { id: "f-cpu", at: "tl", xy: [363, 90], title: "async для вычислений", step: 7, p: [
+      { id: "f-cpu", at: "tl", lane: "os", title: "async для вычислений", step: 7, p: [
         "Для вычислений `async` ничего не даёт: работа всё равно занимает поток. Операционной системе тут ждать нечего.",
         "Подробнее: [[cpu-io-bound]]."] }
     ],

@@ -1106,8 +1106,10 @@
           e("text", { x: 0, y: 5, textAnchor: "middle", className: "eng-map-chip", fill: "#ffffff" }, beat.move.label)));
       }
       (D.fails || []).forEach(function (f) {
-        if (!vis(byId[f.at]) || (f.xy && beat)) { return; }
-        var n = byId[f.at], fx = f.xy ? f.xy[0] : n.x + n.w - 6, fy = f.xy ? f.xy[1] : n.y + (n.kind === "table" ? TB.lab + TB.head : 6), picked = sel && sel.t === "fail" && sel.id === f.id;
+        if (!vis(byId[f.at]) || ((f.xy || f.lane) && beat)) { return; }
+        var n = byId[f.at], fx = f.xy ? f.xy[0] : n.x + n.w - 6, fy = f.xy ? f.xy[1] : n.y + (n.kind === "table" ? TB.lab + TB.head : 6);
+        if (f.lane) { var fg = lanesGeom(n), fr = fg.rows[f.lane]; fx = fg.x0 - 18; fy = fr.y + fr.h / 2; }
+        var picked = sel && sel.t === "fail" && sel.id === f.id;
         kids.push(e("g", { key: f.id, id: "map-" + f.id, className: "eng-map-fail", tabIndex: 0, role: "button", "aria-label": "Где ломается: " + f.title,
           onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); }, onKeyDown: function (ev) { if (ev.key === "Enter") { setSel({ t: "fail", id: f.id }); } } },
           e("circle", { cx: fx, cy: fy, r: picked ? 14 : 12, fill: "#d32f2f", stroke: "#ffffff", strokeWidth: 2 }),
