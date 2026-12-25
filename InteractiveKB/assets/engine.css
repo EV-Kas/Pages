@@ -114,3 +114,5 @@ body{background:#f4f5f7}
 .eng-map-foot{font:500 14px Roboto,Arial,sans-serif;fill:#1565c0}
 .eng-pick-node{cursor:pointer;outline:none}
 .eng-pick-node:hover rect,.eng-pick-node:focus-visible rect{stroke:#1565c0;stroke-width:2.6;fill:#e3f2fd}
+.eng-map-click{cursor:pointer;fill:#1565c0;text-decoration:underline dotted;outline:none}
+.eng-map-click:hover,.eng-map-click:focus-visible{text-decoration:underline}

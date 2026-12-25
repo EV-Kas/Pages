@@ -849,16 +849,54 @@
       var k = Math.min(dx ? (n.w / 2) / Math.abs(dx) : 1e9, dy ? (n.h / 2) / Math.abs(dy) : 1e9);
       return [cx + dx * k, cy + dy * k];
     }
+    /* узел-таблица (дизайн «память»): { kind: "table", x, y, label, cols: [{ id, title, w, info }], rows: [[значения]], rh }
+       значение: "!…" — красное, "+…" — зелёное, "" — пусто. Кадр: rows: { узел: [[..]] }, hot: ["узел:строка", "узел:строка:столбец"] */
+    var TB = { idx: 36, lab: 26, head: 26 };
+    function mapPrep(D) {
+      if (D._prep) { return; } D._prep = 1;
+      D.nodes.forEach(function (n) {
+        if (n.kind !== "table") { return; }
+        n.rh = n.rh || 34; n.w = TB.idx; n.cols.forEach(function (c) { c.x = n.x + n.w; n.w += c.w; });
+        n.h = TB.lab + TB.head + n.rows.length * n.rh;
+      });
+    }
+    function mapInScene(x, scene) { var sc = x.scene || ""; return sc === "*" || sc === scene || (sc.indexOf && typeof sc !== "string" && sc.indexOf(scene) >= 0); }
+    function mapCell(v) { v = String(v); var bad = v.charAt(0) === "!", good = v.charAt(0) === "+"; return { bad: bad, good: good, txt: bad || good ? v.slice(1) : v }; }
     /* задание на схеме: та же картина без содержимого, ответ — щелчок по части. MAP.tasks = [{ q, ok: [id узлов], why }] */
     function MapPick(props) {
       var D = window.MAP, byId = {}, kids = [];
+      mapPrep(D);
       D.nodes.forEach(function (n) { byId[n.id] = n; });
       D.links.forEach(function (l) {
+        if (!mapInScene(l, "") || (l.dyn && !l.base)) { return; }
         var A = byId[l.a], B = byId[l.b];
         var a = l.aAt || mapEdge(A, B.x + B.w / 2, B.y + B.h / 2), b = l.bAt || mapEdge(B, A.x + A.w / 2, A.y + A.h / 2);
-        kids.push(e("line", { key: l.id, x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: "#9aa5b1", strokeWidth: 1.4, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#pick-arrow)" }));
+        var d = "M" + [a].concat(l.via || []).concat([b]).map(function (q) { return q[0] + " " + q[1]; }).join(" L");
+        kids.push(e("path", { key: l.id, d: d, fill: "none", stroke: "#9aa5b1", strokeWidth: 1.4, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#pick-arrow)" }));
       });
+      var isDone = props.pick !== null;
+      function spot(id, x, y, w, h, label, kidsIn, key) {   /* кликабельная область таблицы */
+        var right = isDone && props.ok.indexOf(id) >= 0, wrong = isDone && props.pick === id && !right;
+        return e("g", { key: key, id: "pick-" + id.replace(/[:#]/g, "-"), className: isDone ? undefined : "eng-pick-node", tabIndex: isDone ? undefined : 0, role: "button", "aria-label": label,
+            onClick: function () { props.onPick(id); }, onKeyDown: function (ev) { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); props.onPick(id); } } },
+          e("rect", { x: x, y: y, width: w, height: h, rx: 4, fill: right ? "#e8f5e9" : wrong ? "#ffebee" : "#ffffff", stroke: right ? "#2e7d32" : wrong ? "#d32f2f" : "#9aa5b1", strokeWidth: right || wrong ? 2.6 : 1 }), kidsIn);
+      }
       D.nodes.forEach(function (n) {
+        if (!mapInScene(n, "")) { return; }
+        if (n.kind === "table") {
+          kids.push(e("text", { key: n.id + "l", x: n.x, y: n.y + 17, className: "eng-map-label" }, n.label));
+          n.cols.forEach(function (c) {
+            kids.push(spot(n.id + ":#" + c.id, c.x + 2, n.y + TB.lab + 1, c.w - 4, TB.head - 3, n.label + ", поле " + c.title,
+              e("text", { x: c.x + c.w / 2, y: n.y + TB.lab + 17, textAnchor: "middle", className: "eng-map-sub" }, c.title), n.id + "h" + c.id));
+          });
+          n.rows.forEach(function (row, r) {
+            var ry = n.y + TB.lab + TB.head + r * n.rh;
+            kids.push(spot(n.id + ":" + r, n.x, ry, n.w, n.rh, n.label + ", строка " + r, [
+              e("text", { key: "i", x: n.x + TB.idx / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, r)].concat(
+              n.cols.map(function (c, k) { return e("text", { key: k, x: c.x + c.w / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-chip", fill: "#1f2933" }, mapCell(row[k] === undefined ? "" : row[k]).txt); })), n.id + "r" + r));
+          });
+          return;
+        }
         var frame = n.kind === "frame", done = props.pick !== null, right = done && props.ok.indexOf(n.id) >= 0, wrong = done && props.pick === n.id && !right;
         var stroke = right ? "#2e7d32" : wrong ? "#d32f2f" : frame ? "#b8c2cf" : "#5f6b7a", fill = frame ? "none" : right ? "#e8f5e9" : wrong ? "#ffebee" : "#ffffff";
         kids.push(e("g", { key: n.id, id: "pick-" + n.id, className: frame || done ? undefined : "eng-pick-node", tabIndex: frame || done ? undefined : 0, role: frame ? undefined : "button", "aria-label": n.label,
@@ -880,6 +918,7 @@
     }
     function MapView() {
       var D = MAPD, W = D.size[0], H = D.size[1], byId = {};
+      mapPrep(D);
       D.nodes.forEach(function (n) { byId[n.id] = n; });
       var s1 = React.useState(0), pi = s1[0], setPi = s1[1];
       var s2 = React.useState(-1), bi = s2[0], setBi = s2[1];          /* -1 — вся картина */
@@ -893,6 +932,9 @@
         if (f) { setPi(f.play); setBi(f.beat); setVmode(D.plays[f.play].fail ? "fail" : "how"); }
       }, []);
       var play = D.plays[pi], beats = play.beats, beat = bi >= 0 ? beats[bi] : null;
+      var scene = beat ? (play.scene || "") : "";       /* сцена: набор узлов и связей; без проигрывания — основная */
+      function vis(x) { return mapInScene(x, scene); }
+      function isHot(id) { return !!beat && (beat.hot || []).indexOf(id) >= 0; }
       var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       React.useEffect(function () {
         if (!run) { return undefined; }
@@ -926,6 +968,7 @@
         if (!l.aAt) { pa = mapEdge(a, pb[0], pb[1]); }
         return [pa, pb];
       }
+      function linkPath(l) { var pe = ends(l); return "M" + [pe[0]].concat(l.via || []).concat([pe[1]]).map(function (q) { return q[0] + " " + q[1]; }).join(" L"); }
       function goCode(n) { modeApi.set("scheme", n); }
       function codeBtn(n, small) {
         if (!n) { return null; }
@@ -936,6 +979,35 @@
       /* ── картина ── */
       var kids = [];
       D.nodes.forEach(function (n) {
+        if (!vis(n)) { return; }
+        if (n.kind === "table") {
+          var tOn = lit(n.id), tHot = vmode === "fail" && failAt[n.id] && !beat, rows = (beat && beat.rows && beat.rows[n.id]) || n.rows, ty = n.y + TB.lab + TB.head, tk = [];
+          tk.push(e("text", { key: "l", x: n.x, y: n.y + 17, className: "eng-map-label" + (n.info ? " eng-map-click" : ""), tabIndex: n.info ? 0 : undefined, role: n.info ? "button" : undefined,
+            onClick: n.info ? function () { setRun(false); setSel({ t: "node", id: n.id }); } : undefined,
+            onKeyDown: n.info ? function (ev) { if (ev.key === "Enter") { setSel({ t: "node", id: n.id }); } } : undefined }, n.label));
+          n.cols.forEach(function (c) {
+            tk.push(e("text", { key: "h" + c.id, id: "map-" + n.id + "-" + c.id, x: c.x + c.w / 2, y: n.y + TB.lab + 17, textAnchor: "middle", className: "eng-map-sub" + (c.info ? " eng-map-click" : ""),
+              tabIndex: c.info ? 0 : undefined, role: c.info ? "button" : undefined,
+              onClick: c.info ? function () { setRun(false); setSel({ t: "col", id: n.id + ":" + c.id }); } : undefined,
+              onKeyDown: c.info ? function (ev) { if (ev.key === "Enter") { setSel({ t: "col", id: n.id + ":" + c.id }); } } : undefined }, c.title));
+          });
+          tk.push(e("rect", { key: "box", x: n.x, y: ty, width: n.w, height: rows.length * n.rh, rx: 6, fill: "#ffffff", stroke: tHot ? "#d32f2f" : "#5f6b7a", strokeWidth: tHot ? 2.4 : 1.4 }));
+          rows.forEach(function (row, r) {
+            var ry = ty + r * n.rh, rHot = isHot(n.id + ":" + r);
+            if (rHot) { tk.push(e("rect", { key: "rh" + r, x: n.x + 1, y: ry + 1, width: n.w - 2, height: n.rh - 2, rx: 5, fill: "#e3f2fd" })); }
+            if (r > 0) { tk.push(e("line", { key: "rl" + r, x1: n.x, x2: n.x + n.w, y1: ry, y2: ry, stroke: "#cbd2d9", strokeWidth: 1 })); }
+            tk.push(e("text", { key: "ri" + r, x: n.x + TB.idx / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, n.idx ? n.idx[r] : r));
+            n.cols.forEach(function (c, k) {
+              var v = mapCell(row[k] === undefined ? "" : row[k]), cHot = isHot(n.id + ":" + r + ":" + k);
+              if (v.bad || v.good || cHot) { tk.push(e("rect", { key: "c" + r + "-" + k + (row[k] || ""), className: "eng-map-item", x: c.x + 3, y: ry + 4, width: c.w - 6, height: n.rh - 8, rx: 5,
+                fill: v.bad ? "#fdecea" : v.good ? "#e8f5e9" : "#bbdefb", stroke: v.bad ? "#d32f2f" : v.good ? "#2e7d32" : "#1565c0", strokeWidth: 1.2 })); }
+              tk.push(e("text", { key: "t" + r + "-" + k, x: c.x + c.w / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-chip", fill: v.bad ? "#b71c1c" : v.good ? "#1b5e20" : "#1f2933" }, v.txt));
+            });
+          });
+          tk.push(e("line", { key: "vl", x1: n.x + TB.idx, x2: n.x + TB.idx, y1: ty, y2: ty + rows.length * n.rh, stroke: "#cbd2d9", strokeWidth: 1 }));
+          kids.push(e("g", { key: n.id, id: "map-" + n.id, className: "eng-map-table", opacity: tOn ? 1 : 0.5 }, tk));
+          return;
+        }
         var c = MAPC[n.kind || "ink"], on = lit(n.id), picked = sel && sel.t === "node" && sel.id === n.id, frame = n.kind === "frame", minor = n.kind === "minor";
         var hot = vmode === "fail" && failAt[n.id] && !beat;
         var items = (beat && beat.items && beat.items[n.id]) || n.items || [], inner = [];
@@ -961,16 +1033,18 @@
           onKeyDown: frame || !n.info ? undefined : function (ev) { if (ev.key === "Enter") { setSel({ t: "node", id: n.id }); } } }, inner));
       });
       D.links.forEach(function (l) {
-        var pe = ends(l), a = pe[0], b = pe[1], on = lit(l.id), col = l.tone === "err" ? "#d32f2f" : l.tone === "ok" ? "#2e7d32" : beat && on ? "#1565c0" : "#5f6b7a";
+        if (!vis(l)) { return; }
+        if (l.dyn && !(beat ? (beat.on || []).indexOf(l.id) >= 0 : l.base)) { return; }
+        var pe = ends(l), a = pe[0], b = pe[1], on = l.dyn && !beat ? vmode !== "fail" : lit(l.id), col = l.tone === "err" ? "#d32f2f" : l.tone === "ok" ? "#2e7d32" : beat && on ? "#1565c0" : "#5f6b7a";
         var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lw = l.label ? l.label.length * 7.4 + 12 : 0;
         kids.push(e("g", { key: l.id, opacity: on ? 1 : 0.35, className: "eng-map-link" },
-          e("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, strokeWidth: beat && on ? 2.6 : 1.6, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#map-arrow-" + (l.tone === "err" ? "e" : l.tone === "ok" ? "o" : beat && on ? "p" : "n") + ")" }),
+          e("path", { d: linkPath(l), fill: "none", stroke: col, strokeWidth: beat && on ? 2.6 : 1.6, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#map-arrow-" + (l.tone === "err" ? "e" : l.tone === "ok" ? "o" : beat && on ? "p" : "n") + ")" }),
           l.label ? e("rect", { x: mx - lw / 2 + (l.dx || 0), y: my - 11 + (l.dy || 0), width: lw, height: 21, rx: 4, fill: "#ffffff" }) : null,
           l.label ? e("text", { x: mx + (l.dx || 0), y: my + 4.5 + (l.dy || 0), textAnchor: "middle", className: "eng-map-sub", fill: col }, l.label) : null));
       });
       if (beat && beat.move) {
-        var ml = D.links.filter(function (l) { return l.id === beat.move.link; })[0], me = ends(ml), tw = beat.move.label.length * 7.6 + 16;
-        var path = "M" + me[0][0] + " " + me[0][1] + " L" + me[1][0] + " " + me[1][1];
+        var ml = D.links.filter(function (l) { return l.id === beat.move.link; })[0], tw = beat.move.label.length * 7.6 + 16;
+        var path = linkPath(ml);
         kids.push(e("g", { key: "tok" + pi + "-" + bi, className: "eng-map-token", opacity: calm ? 0 : undefined },
           calm ? null : e("animateMotion", { dur: "1.8s", begin: "0s", fill: "freeze", path: path, calcMode: "spline", keyTimes: "0;1", keySplines: "0.4 0 0.2 1" }),
           calm ? null : e("animate", { attributeName: "opacity", values: "1;1;0", keyTimes: "0;0.8;1", dur: "2.4s", begin: "0s", fill: "freeze" }),
@@ -978,7 +1052,8 @@
           e("text", { x: 0, y: 5, textAnchor: "middle", className: "eng-map-chip", fill: "#ffffff" }, beat.move.label)));
       }
       (D.fails || []).forEach(function (f) {
-        var n = byId[f.at], fx = n.x + n.w - 6, fy = n.y + 6, picked = sel && sel.t === "fail" && sel.id === f.id;
+        if (!vis(byId[f.at])) { return; }
+        var n = byId[f.at], fx = n.x + n.w - 6, fy = n.y + (n.kind === "table" ? TB.lab + TB.head : 6), picked = sel && sel.t === "fail" && sel.id === f.id;
         kids.push(e("g", { key: f.id, id: "map-" + f.id, className: "eng-map-fail", tabIndex: 0, role: "button", "aria-label": "Где ломается: " + f.title,
           onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); }, onKeyDown: function (ev) { if (ev.key === "Enter") { setSel({ t: "fail", id: f.id }); } } },
           e("circle", { cx: fx, cy: fy, r: picked ? 14 : 12, fill: "#d32f2f", stroke: "#ffffff", strokeWidth: 2 }),
@@ -988,7 +1063,12 @@
       var svg = e("svg", { viewBox: "0 0 " + W + " " + H, id: "eng-map", role: "img", "aria-label": "Схема: " + PAGE.title, style: { width: "100%", height: "auto", display: "block", maxHeight: "calc(100vh - 330px)" } },
         e("defs", null, marker("n", "#5f6b7a"), marker("p", "#1565c0"), marker("e", "#d32f2f"), marker("o", "#2e7d32")), kids);
       /* ── правая карточка ── */
-      var info = null, node = sel && sel.t === "node" ? byId[sel.id] : null, fail = sel && sel.t === "fail" ? (D.fails || []).filter(function (f) { return f.id === sel.id; })[0] : null;
+      var info = null, node = sel && sel.t === "node" ? byId[sel.id] : null;
+      if (sel && sel.t === "col") {
+        var cp = sel.id.split(":"), cc = byId[cp[0]].cols.filter(function (c) { return c.id === cp[1]; })[0];
+        node = { id: "", label: cc.title, info: cc.info };
+      }
+      var fail = sel && sel.t === "fail" ? (D.fails || []).filter(function (f) { return f.id === sel.id; })[0] : null;
       function paras(list) { return (list || []).map(function (t, i) { return e(M.Typography, { key: i, variant: "body1", sx: { mt: 1, lineHeight: 1.55 } }, rich(t)); }); }
       function back() { return e(M.Link, { component: "button", variant: "body2", underline: "hover", id: "eng-map-back", onClick: function () { setSel(null); } }, "← вся схема"); }
       if (node) {
