@@ -1989,6 +1989,6 @@
       st.textContent = PAGE.css;
       document.head.appendChild(st);
     }
-    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? (ART ? Topic : Lesson) : (window.BANK ? Trainer : Index)));
+    ReactDOM.createRoot(document.getElementById("root")).render(e(PAGE ? ((ART || MAPD) ? Topic : Lesson) : (window.BANK ? Trainer : Index)));
   }
 })();
