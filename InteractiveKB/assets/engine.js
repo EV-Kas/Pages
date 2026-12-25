@@ -657,6 +657,19 @@
         a.follow.forEach(function (f, i) { out.push({ id: a.num + ":" + (i + 1), kind: "open", q: f.q, html: f.a, art: a.num, level: 1 }); });
       });
       (PAGE.quiz || []).forEach(function (z, i) { out.push({ id: PAGE.slug + "#" + i, kind: "choice", q: z.q, code: z.code, opts: z.opts, ok: z.ok, why: z.why }); });
+      /* блиц по терминам: определения из блока «Коротко» статьи (<li><strong>термин</strong> — определение</li>) */
+      var terms = [];
+      (ART || []).forEach(function (x) {
+        if (x.kind !== "st") { return; }
+        var re = /<li><strong>([^<]+)<\/strong>\s*(?:\([^)]*\))?\s*—\s*([\s\S]*?)<\/li>/g, m;
+        while ((m = re.exec(x.say || ""))) { terms.push({ t: m[1], d: m[2].replace(/<[^>]+>/g, "") }); }
+      });
+      if (terms.length >= 3) {
+        terms.forEach(function (t, i) {
+          var opts = terms.map(function (o) { return o.t; });
+          out.push({ id: PAGE.slug + "~" + i, kind: "choice", blitz: 1, q: "Какой это термин? " + t.d.charAt(0).toUpperCase() + t.d.slice(1), opts: opts, ok: i, why: t.t + " — " + t.d });
+        });
+      }
       ((window.MAP || {}).tasks || []).forEach(function (t, i) { out.push({ id: PAGE.slug + "@" + i, kind: "map", q: t.q, ok: t.ok, why: t.why }); });
       return out;
     }
@@ -814,7 +827,7 @@
       }
       return e(M.Box, { sx: wrap }, e(M.Paper, { variant: "outlined", sx: { p: 3 }, id: "eng-train" },
         e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1, mb: 1 } },
-          e(M.Typography, { variant: "overline", color: "text.secondary", sx: { flexGrow: 1 } }, "Вопрос " + (i + 1) + " из " + list.length + " · " + (it.kind === "open" ? "открытый" : it.kind === "map" ? "на схеме" : "с вариантами")),
+          e(M.Typography, { variant: "overline", color: "text.secondary", sx: { flexGrow: 1 } }, "Вопрос " + (i + 1) + " из " + list.length + " · " + (it.kind === "open" ? "открытый" : it.kind === "map" ? "на схеме" : it.blitz ? "блиц по терминам" : "с вариантами")),
           e(MarkBtn, { id: it.id, st: q[it.id] })),
         e(M.LinearProgress, { variant: "determinate", value: i / list.length * 100, sx: { mb: 2, height: 4, borderRadius: 2, bgcolor: "action.hover" } }),
         e(M.Typography, { variant: "h5", component: "h2", sx: { fontSize: 22 } }, rich(it.q)),
