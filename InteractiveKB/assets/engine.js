@@ -659,7 +659,7 @@
       if (!ART || !PAGE) { return null; }
       return e(M.ToggleButtonGroup, { value: modeApi.mode, exclusive: true, size: "small", color: "primary", id: "eng-modes", sx: { flexShrink: 0, "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
           onChange: function (ev, v) { if (v && modeApi.set) { modeApi.set(v); } } },
-        e(M.ToggleButton, { value: "scheme" }, "Схема"), e(M.ToggleButton, { value: "article" }, "Разбор"), e(M.ToggleButton, { value: "train" }, "Тренировка"));
+        e(M.ToggleButton, { value: "scheme" }, "Код"), e(M.ToggleButton, { value: "article" }, "Разбор"), e(M.ToggleButton, { value: "train" }, "Тренировка"));
     }
     function QRow(props) {
       var it = props.it, st = props.q[it.id], s = React.useState(false), open = s[0], setOpen = s[1], due = dueText(st);
