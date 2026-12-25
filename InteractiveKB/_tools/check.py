@@ -52,7 +52,7 @@ def check_page(b, slug):
     pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.route('**/*', route)
-    pg.goto(BASE + PATH[slug] + '/index.html'); pg.wait_for_selector('#stage', timeout=20000)
+    pg.goto(BASE + PATH[slug] + '/index.html#kod'); pg.wait_for_selector('#stage', timeout=20000)
     n = pg.evaluate('window.PAGE.steps.length'); shots = []
     print('== %s: шагов %d' % (slug, n))
     for i in range(1, n + 1):

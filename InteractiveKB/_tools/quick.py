@@ -12,7 +12,7 @@ with sync_playwright() as p:
     errs=[]; pg.on('pageerror',lambda e: errs.append(str(e))); pg.on('console',lambda m: errs.append(m.text) if m.type=='error' else None)
     for slug in plan[a:b]:
         try:
-            pg.goto(g['BASE']+g['PATH'][slug]+'/index.html'); pg.wait_for_selector('#stage',timeout=20000)
+            pg.goto(g['BASE']+g['PATH'][slug]+'/index.html#kod'); pg.wait_for_selector('#stage',timeout=20000)
         except Exception as e:
             print(slug,'НЕ ОТКРЫЛАСЬ',str(e)[:80]); bad+=1; continue
         n=pg.evaluate('window.PAGE.steps.length'); out=[]

@@ -619,6 +619,7 @@
        Включаются, когда рядом с page.js лежит article.js (window.ARTICLE — полный текст разборов справочника).
        Отметки и расписание повторения по отдельным вопросам: localStorage "dotnet-q" = { id: { mark, box, due, last } }. */
     var ART = window.ARTICLE || null, QKEY = "dotnet-q", DAY = 86400000, STEPS_D = [1, 3, 7, 14];
+    var MAPD = window.MAP || null;   /* вкладка «Схема»: вся картина темы и её проигрывание (map.js рядом с page.js) */
     var modeApi = { mode: "scheme", set: null };
     function artHtml(h) { return String(h || "").replace(/href="@@([a-z0-9-]+)"/g, function (m, slug) { var p = pageBySlug(slug); return p ? 'href="' + pageHref(p) + '#razbor"' : ""; }); }
     function loadQ() { try { return JSON.parse(localStorage.getItem(QKEY) || "{}") || {}; } catch (err) { return {}; } }
@@ -656,10 +657,11 @@
           e(M.SvgIcon, { fontSize: "small" }, e("path", { d: on ? "M14.4 6 14 4H5v17h2v-7h5.6l.4 2h7V6z" : "M12.36 6l.4 2H18v6h-3.36l-.4-2H7V6h5.36M14 4H5v17h2v-7h5.6l.4 2h7V6h-5.6L14 4z" }))));
     }
     function ModeTabs() {
-      if (!ART || !PAGE) { return null; }
+      if ((!ART && !MAPD) || !PAGE) { return null; }
       return e(M.ToggleButtonGroup, { value: modeApi.mode, exclusive: true, size: "small", color: "primary", id: "eng-modes", sx: { flexShrink: 0, "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
           onChange: function (ev, v) { if (v && modeApi.set) { modeApi.set(v); } } },
-        e(M.ToggleButton, { value: "scheme" }, "Код"), e(M.ToggleButton, { value: "article" }, "Разбор"), e(M.ToggleButton, { value: "train" }, "Тренировка"));
+        MAPD ? e(M.ToggleButton, { value: "map" }, "Схема") : null, e(M.ToggleButton, { value: "scheme" }, "Код"),
+        ART ? e(M.ToggleButton, { value: "article" }, "Разбор") : null, ART ? e(M.ToggleButton, { value: "train" }, "Тренировка") : null);
     }
     function QRow(props) {
       var it = props.it, st = props.q[it.id], s = React.useState(false), open = s[0], setOpen = s[1], due = dueText(st);
@@ -802,18 +804,195 @@
           e(M.Link, { href: pageHref(pageBySlug(it.slug)) + (it.kind === "open" ? "#razbor" : ""), target: "_blank", rel: "noopener", underline: "hover" }, pageBySlug(it.slug).title)) : null,
         body));
     }
+    /* ───────────── Вкладка «Схема»: вся картина темы на одном экране и её проигрывание ─────────────
+       window.MAP = { size: [w, h], lead, src,
+         nodes: [{ id, x, y, w, h, kind: "core|ink|soft|ok|frame", label, sub, items: ["текст", "!мусор", "+выжил"], info: { p: [..], step, src } }],
+         links: [{ id, a, b, aAt: [x, y], bAt: [x, y], label, dashed, tone: "err|ok" }],
+         fails: [{ id, at: id узла, title, p: [..], step, src }],
+         plays: [{ id, title, beats: [{ on: [id узлов и связей], move: { link, label }, items: { узел: [..] }, text, step }] }] }
+       step — номер шага на вкладке «Код»: кнопка открывает его. */
+    var MAPC = { ink: ["#ffffff", "#5f6b7a"], core: ["#e3f2fd", "#1565c0"], soft: ["#f5f7fa", "#b8c2cf"], ok: ["#e8f5e9", "#2e7d32"], frame: ["none", "#b8c2cf"] };
+    function mapEdge(n, tx, ty) {
+      var cx = n.x + n.w / 2, cy = n.y + n.h / 2, dx = tx - cx, dy = ty - cy;
+      if (!dx && !dy) { return [cx, cy]; }
+      var k = Math.min(dx ? (n.w / 2) / Math.abs(dx) : 1e9, dy ? (n.h / 2) / Math.abs(dy) : 1e9);
+      return [cx + dx * k, cy + dy * k];
+    }
+    function MapView() {
+      var D = MAPD, W = D.size[0], H = D.size[1], byId = {};
+      D.nodes.forEach(function (n) { byId[n.id] = n; });
+      var s1 = React.useState(0), pi = s1[0], setPi = s1[1];
+      var s2 = React.useState(-1), bi = s2[0], setBi = s2[1];          /* -1 — вся картина */
+      var s3 = React.useState(false), run = s3[0], setRun = s3[1];
+      var s4 = React.useState(null), sel = s4[0], setSel = s4[1];      /* { t: "node" | "fail", id } */
+      var play = D.plays[pi], beats = play.beats, beat = bi >= 0 ? beats[bi] : null;
+      var calm = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      React.useEffect(function () {
+        if (!run) { return undefined; }
+        var t = setTimeout(function () { if (bi >= beats.length - 1) { setRun(false); } else { setBi(bi + 1); } }, 5200);
+        return function () { clearTimeout(t); };
+      }, [run, bi, pi]);
+      function step(d) { setRun(false); setBi(Math.max(-1, Math.min(beats.length - 1, bi + d))); }
+      function toggle() { if (run) { setRun(false); return; } if (bi >= beats.length - 1) { setBi(0); } else if (bi < 0) { setBi(0); } setRun(true); }
+      function pickPlay(i) { setPi(i); setBi(0); setRun(!calm); setSel(null); }
+      React.useEffect(function () {
+        function onKey(ev) {
+          var tg = ev.target && ev.target.tagName;
+          if (tg === "INPUT" || tg === "TEXTAREA" || ev.metaKey || ev.ctrlKey || ev.altKey) { return; }
+          if (document.getElementById("eng-search")) { return; }
+          if (ev.code === "ArrowRight") { ev.preventDefault(); step(1); }
+          else if (ev.code === "ArrowLeft") { ev.preventDefault(); step(-1); }
+          else if (ev.code === "Space") { ev.preventDefault(); toggle(); }
+          else if (ev.code === "Escape") { setSel(null); }
+        }
+        document.addEventListener("keydown", onKey);
+        return function () { document.removeEventListener("keydown", onKey); };
+      });
+      function lit(id) { return !beat || (beat.on || []).indexOf(id) >= 0; }
+      function ends(l) {
+        var a = byId[l.a], b = byId[l.b];
+        var pa = l.aAt || mapEdge(a, (l.bAt || [b.x + b.w / 2])[0], l.bAt ? l.bAt[1] : b.y + b.h / 2);
+        var pb = l.bAt || mapEdge(b, pa[0], pa[1]);
+        if (!l.aAt) { pa = mapEdge(a, pb[0], pb[1]); }
+        return [pa, pb];
+      }
+      function goCode(n) { modeApi.set("scheme", n); }
+      function codeBtn(n, small) {
+        if (!n) { return null; }
+        var st = STEPS[n - 1];
+        return e(M.Button, { size: "small", variant: small ? "text" : "outlined", className: "eng-map-code", sx: { textTransform: "none", mt: small ? 0 : 1.5, flexShrink: 0 }, onClick: function () { goCode(n); } },
+          "В коде: шаг " + n + (st && st.short && !small ? " · " + st.short : ""));
+      }
+      /* ── картина ── */
+      var kids = [];
+      D.nodes.forEach(function (n) {
+        var c = MAPC[n.kind || "ink"], on = lit(n.id), picked = sel && sel.t === "node" && sel.id === n.id, frame = n.kind === "frame";
+        var items = (beat && beat.items && beat.items[n.id]) || n.items || [], inner = [];
+        inner.push(e("rect", { key: "r", x: n.x, y: n.y, width: n.w, height: n.h, rx: 10, fill: c[0], stroke: c[1], strokeWidth: picked ? 3 : frame ? 1 : 1.6, strokeDasharray: frame ? "6 5" : undefined }));
+        if (frame) { inner.push(e("text", { key: "t", x: n.x + 14, y: n.y + 22, className: "eng-map-sub" }, n.label)); }
+        else {
+          inner.push(e("text", { key: "t", x: n.x + n.w / 2, y: n.y + 24, textAnchor: "middle", className: "eng-map-label" }, n.label));
+          if (n.sub) { inner.push(e("text", { key: "s", x: n.x + n.w / 2, y: n.y + 44, textAnchor: "middle", className: "eng-map-sub" }, n.sub)); }
+          items.forEach(function (it, i) {
+            var bad = it.charAt(0) === "!", good = it.charAt(0) === "+", txt = bad || good ? it.slice(1) : it, iy = n.y + 58 + i * 28;
+            inner.push(e("g", { key: "i" + i + it, className: "eng-map-item" },
+              e("rect", { x: n.x + 12, y: iy, width: n.w - 24, height: 23, rx: 5, fill: bad ? "#fdecea" : good ? "#e8f5e9" : "#ffffff", stroke: bad ? "#d32f2f" : good ? "#2e7d32" : "#9aa5b1", strokeWidth: 1.2 }),
+              e("text", { x: n.x + n.w / 2, y: iy + 16.5, textAnchor: "middle", className: "eng-map-chip", fill: bad ? "#b71c1c" : good ? "#1b5e20" : "#1f2933", textDecoration: bad ? "line-through" : undefined }, txt)));
+          });
+        }
+        kids.push(e("g", { key: n.id, id: "map-" + n.id, className: "eng-map-node" + (frame ? " frame" : ""), opacity: on || frame ? 1 : 0.28, tabIndex: frame || !n.info ? undefined : 0, role: frame || !n.info ? undefined : "button", "aria-label": n.label,
+          onClick: frame || !n.info ? undefined : function () { setRun(false); setSel({ t: "node", id: n.id }); },
+          onKeyDown: frame || !n.info ? undefined : function (ev) { if (ev.key === "Enter") { setSel({ t: "node", id: n.id }); } } }, inner));
+      });
+      D.links.forEach(function (l) {
+        var pe = ends(l), a = pe[0], b = pe[1], on = lit(l.id), col = l.tone === "err" ? "#d32f2f" : l.tone === "ok" ? "#2e7d32" : beat && on ? "#1565c0" : "#5f6b7a";
+        var mx = (a[0] + b[0]) / 2, my = (a[1] + b[1]) / 2, lw = l.label ? l.label.length * 7.4 + 12 : 0;
+        kids.push(e("g", { key: l.id, opacity: on ? 1 : 0.22, className: "eng-map-link" },
+          e("line", { x1: a[0], y1: a[1], x2: b[0], y2: b[1], stroke: col, strokeWidth: beat && on ? 2.6 : 1.6, strokeDasharray: l.dashed ? "6 5" : undefined, markerEnd: "url(#map-arrow-" + (l.tone === "err" ? "e" : l.tone === "ok" ? "o" : beat && on ? "p" : "n") + ")" }),
+          l.label ? e("rect", { x: mx - lw / 2 + (l.dx || 0), y: my - 11 + (l.dy || 0), width: lw, height: 21, rx: 4, fill: "#ffffff" }) : null,
+          l.label ? e("text", { x: mx + (l.dx || 0), y: my + 4.5 + (l.dy || 0), textAnchor: "middle", className: "eng-map-sub", fill: col }, l.label) : null));
+      });
+      if (beat && beat.move) {
+        var ml = D.links.filter(function (l) { return l.id === beat.move.link; })[0], me = ends(ml), tw = beat.move.label.length * 7.6 + 16;
+        var path = "M" + me[0][0] + " " + me[0][1] + " L" + me[1][0] + " " + me[1][1];
+        kids.push(e("g", { key: "tok" + pi + "-" + bi, className: "eng-map-token", opacity: calm ? 0 : undefined },
+          calm ? null : e("animateMotion", { dur: "1.8s", begin: "0s", fill: "freeze", path: path, calcMode: "spline", keyTimes: "0;1", keySplines: "0.4 0 0.2 1" }),
+          calm ? null : e("animate", { attributeName: "opacity", values: "1;1;0", keyTimes: "0;0.8;1", dur: "2.4s", begin: "0s", fill: "freeze" }),
+          e("rect", { x: -tw / 2, y: -13, width: tw, height: 26, rx: 13, fill: "#1565c0" }),
+          e("text", { x: 0, y: 5, textAnchor: "middle", className: "eng-map-chip", fill: "#ffffff" }, beat.move.label)));
+      }
+      (D.fails || []).forEach(function (f) {
+        var n = byId[f.at], fx = n.x + n.w - 6, fy = n.y + 6, picked = sel && sel.t === "fail" && sel.id === f.id;
+        kids.push(e("g", { key: f.id, id: "map-" + f.id, className: "eng-map-fail", tabIndex: 0, role: "button", "aria-label": "Где ломается: " + f.title,
+          onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); }, onKeyDown: function (ev) { if (ev.key === "Enter") { setSel({ t: "fail", id: f.id }); } } },
+          e("circle", { cx: fx, cy: fy, r: picked ? 14 : 12, fill: "#d32f2f", stroke: "#ffffff", strokeWidth: 2 }),
+          e("text", { x: fx, y: fy + 5.5, textAnchor: "middle", fill: "#ffffff", style: { fontSize: 16, fontWeight: 700 } }, "!")));
+      });
+      function marker(id, col) { return e("marker", { key: id, id: "map-arrow-" + id, viewBox: "0 0 10 10", refX: 9, refY: 5, markerWidth: 7, markerHeight: 7, orient: "auto-start-reverse" }, e("path", { d: "M0 0 L10 5 L0 10 z", fill: col })); }
+      var svg = e("svg", { viewBox: "0 0 " + W + " " + H, id: "eng-map", role: "img", "aria-label": "Схема: " + PAGE.title, style: { width: "100%", height: "auto", display: "block", maxHeight: "calc(100vh - 330px)" } },
+        e("defs", null, marker("n", "#5f6b7a"), marker("p", "#1565c0"), marker("e", "#d32f2f"), marker("o", "#2e7d32")), kids);
+      /* ── правая карточка ── */
+      var info = null, node = sel && sel.t === "node" ? byId[sel.id] : null, fail = sel && sel.t === "fail" ? (D.fails || []).filter(function (f) { return f.id === sel.id; })[0] : null;
+      function paras(list) { return (list || []).map(function (t, i) { return e(M.Typography, { key: i, variant: "body1", sx: { mt: 1, lineHeight: 1.55 } }, rich(t)); }); }
+      function back() { return e(M.Link, { component: "button", variant: "body2", underline: "hover", id: "eng-map-back", onClick: function () { setSel(null); } }, "← вся схема"); }
+      if (node) {
+        var nf = (D.fails || []).filter(function (f) { return f.at === node.id; });
+        info = e(React.Fragment, null, back(),
+          e(M.Typography, { variant: "overline", color: "primary", component: "div", sx: { mt: 1, lineHeight: 1.4 } }, "Часть схемы"),
+          e(M.Typography, { variant: "h6", component: "h2", sx: { fontSize: 20 } }, node.info.title || node.label), paras(node.info.p),
+          nf.map(function (f) { return e(M.Alert, { key: f.id, severity: "error", variant: "outlined", sx: { mt: 1.5, cursor: "pointer" }, onClick: function () { setSel({ t: "fail", id: f.id }); } }, "Где ломается: " + f.title); }),
+          codeBtn(node.info.step),
+          node.info.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1.5 } }, rich(node.info.src)) : null);
+      } else if (fail) {
+        info = e(React.Fragment, null, back(),
+          e(M.Typography, { variant: "overline", color: "error", component: "div", sx: { mt: 1, lineHeight: 1.4 } }, "Где ломается"),
+          e(M.Typography, { variant: "h6", component: "h2", sx: { fontSize: 20 } }, fail.title), paras(fail.p), codeBtn(fail.step),
+          fail.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1.5 } }, rich(fail.src)) : null);
+      } else {
+        info = e(React.Fragment, null,
+          e(M.Typography, { variant: "overline", color: "primary", component: "div", sx: { lineHeight: 1.4 } }, "Как это работает"),
+          e(M.Typography, { variant: "body1", sx: { mt: 0.5, lineHeight: 1.55 } }, rich(D.lead)),
+          e(M.Typography, { variant: "subtitle2", sx: { mt: 2 } }, "Части схемы"),
+          e(M.Box, { sx: { display: "flex", flexWrap: "wrap", gap: 0.75, mt: 0.75 } }, D.nodes.filter(function (n) { return n.info; }).map(function (n) {
+            return e(M.Chip, { key: n.id, label: n.label, size: "small", variant: "outlined", clickable: true, onClick: function () { setRun(false); setSel({ t: "node", id: n.id }); } }); })),
+          (D.fails || []).length ? e(M.Typography, { variant: "subtitle2", color: "error", sx: { mt: 2 } }, "Где ломается") : null,
+          (D.fails || []).map(function (f) {
+            return e(M.Box, { key: f.id, className: "eng-map-failrow", onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); } },
+              e("span", { className: "eng-map-bang" }, "!"), e(M.Typography, { variant: "body2", component: "span" }, f.title)); }),
+          e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 2 } }, "Щёлкните часть схемы или красную метку. Пробел — проиграть, ← → — по кадрам."),
+          D.src ? e(M.Typography, { variant: "caption", color: "text.secondary", component: "div", sx: { mt: 1 } }, rich(D.src)) : null);
+      }
+      /* ── соседние темы ── */
+      var needs = (ME.needs || []).filter(pageBySlug), next = SITE.pages.filter(function (p) { return (p.needs || []).indexOf(ME.slug) >= 0; }).map(function (p) { return p.slug; });
+      function side(title, list, right) {
+        if (!list.length) { return e(M.Box, null); }
+        return e(M.Box, { sx: { display: "flex", alignItems: "center", flexWrap: "wrap", gap: 0.75, justifyContent: right ? "flex-end" : "flex-start", minWidth: 0 } },
+          e(M.Typography, { variant: "body2", color: "text.secondary" }, title),
+          list.slice(0, 4).map(function (sl) { var p = pageBySlug(sl); return e(M.Chip, { key: sl, component: "a", href: pageHref(p), clickable: true, size: "small", variant: "outlined", color: "primary", label: (right ? "" : "← ") + p.title + (right ? " →" : "") }); }));
+      }
+      return e(M.Box, { id: "eng-mapview", sx: { display: "flex", gap: 2, p: 2, alignItems: "stretch" } },
+        e(M.Paper, { variant: "outlined", sx: { flexGrow: 1, minWidth: 0, p: 2, display: "flex", flexDirection: "column" } },
+          e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1, flexWrap: "wrap", mb: 1 } },
+            e(M.Typography, { variant: "body2", color: "text.secondary" }, "Проиграть:"),
+            e(M.ToggleButtonGroup, { value: bi >= 0 ? pi : null, exclusive: true, size: "small", color: "primary", id: "eng-map-plays", sx: { "& .MuiToggleButton-root": { textTransform: "none", py: 0.25, px: 1.25 } },
+                onChange: function (ev, v) { if (v !== null) { pickPlay(v); } else { pickPlay(pi); } } },
+              D.plays.map(function (p, i) { return e(M.ToggleButton, { key: p.id, value: i }, p.title); })),
+            e(M.Box, { sx: { flexGrow: 1 } }),
+            e(M.Button, { size: "small", id: "eng-map-all", disabled: bi < 0, sx: { textTransform: "none" }, onClick: function () { setRun(false); setBi(-1); } }, "Вся картина")),
+          svg,
+          e(M.Box, { id: "eng-map-cap", sx: { mt: 1, minHeight: 92, borderTop: 1, borderColor: "divider", pt: 1.25 } },
+            beat ? e(React.Fragment, null,
+              e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1 } },
+                e(M.IconButton, { size: "small", "aria-label": "Предыдущий кадр", onClick: function () { step(-1); } }, e(M.SvgIcon, { fontSize: "small" }, e("path", { d: "M15.41 7.41 14 6l-6 6 6 6 1.41-1.41L10.83 12z" }))),
+                e(M.Button, { size: "small", variant: "contained", disableElevation: true, id: "eng-map-play", sx: { textTransform: "none", minWidth: 96 }, onClick: toggle }, run ? "Пауза" : bi >= beats.length - 1 ? "Сначала" : "Играть"),
+                e(M.IconButton, { size: "small", "aria-label": "Следующий кадр", disabled: bi >= beats.length - 1, onClick: function () { step(1); } }, e(M.SvgIcon, { fontSize: "small" }, e("path", { d: "M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z" }))),
+                e(M.Typography, { variant: "body2", color: "text.secondary", id: "eng-map-count" }, play.title + " · кадр " + (bi + 1) + " из " + beats.length),
+                e(M.Box, { sx: { flexGrow: 1 } }), codeBtn(beat.step, true)),
+              e(M.Typography, { variant: "body1", sx: { mt: 0.75, lineHeight: 1.5, maxWidth: "95ch" } }, rich(beat.text)))
+            : e(M.Stack, { direction: "row", alignItems: "center", sx: { gap: 1.5 } },
+                e(M.Button, { variant: "contained", disableElevation: true, id: "eng-map-play", sx: { textTransform: "none" }, onClick: function () { pickPlay(pi); } }, "Проиграть: " + play.title),
+                e(M.Typography, { variant: "body2", color: "text.secondary" }, "Вся картина целиком. Проигрывание покажет по кадрам, что куда идёт."))),
+          e(M.Box, { id: "eng-map-near", sx: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: 2, mt: 1, pt: 1, borderTop: 1, borderColor: "divider" } }, side("Опирается на", needs, false), side("Дальше", next, true))),
+        e(M.Paper, { variant: "outlined", id: "eng-map-info", sx: { width: 360, flexShrink: 0, p: 2.5, alignSelf: "flex-start", maxHeight: "calc(100vh - 100px)", overflowY: "auto" } }, info,
+          e(M.Button, { fullWidth: true, variant: "outlined", sx: { textTransform: "none", mt: 2.5 }, id: "eng-map-tocode", onClick: function () { goCode(1); } }, "Разобрать по коду, шаг за шагом")));
+    }
+
     function Topic() {
-      var s = React.useState(function () { var h = location.hash.slice(1); return h === "razbor" ? "article" : h === "trenirovka" ? "train" : "scheme"; }), mode = s[0], setM = s[1];
+      var s = React.useState(function () {
+        var h = location.hash.slice(1);
+        return h === "razbor" ? "article" : h === "trenirovka" ? "train" : h === "kod" || /^\d+$/.test(h) ? "scheme" : MAPD ? "map" : "scheme";
+      }), mode = s[0], setM = s[1];
       modeApi.mode = mode;
-      modeApi.set = function (m) {
-        try { history.replaceState(null, "", location.pathname + location.search + (m === "article" ? "#razbor" : m === "train" ? "#trenirovka" : "")); } catch (err) {}
+      modeApi.set = function (m, step) {
+        var tail = m === "article" ? "#razbor" : m === "train" ? "#trenirovka" : m === "scheme" ? (step ? "#" + step : MAPD ? "#kod" : "") : "";
+        try { history.replaceState(null, "", location.pathname + location.search + tail); } catch (err) {}
         window.scrollTo(0, 0); setM(m);
       };
       if (mode === "scheme") { return e(Lesson); }
       return e(Shell, { bar: e(React.Fragment, null, e(Crumbs),
           e(M.Typography, { variant: "h6", component: "h1", noWrap: true, sx: { fontSize: 18, minWidth: 0 } }, PAGE.title),
           e(M.Box, { sx: { flexGrow: 1 } }), e(Neighbors), e(Marks)) },
-        mode === "article" ? e(ArticleView) : e(Train, { key: "t" }));
+        mode === "map" ? e(MapView) : mode === "article" ? e(ArticleView) : e(Train, { key: "t" }));
     }
 
     /* ───────────── Страница «Тренировка» (train.html): экзамен, повторение по расписанию, слабые места, «что спросят» ─────────────

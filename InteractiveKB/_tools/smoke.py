@@ -13,7 +13,7 @@ with sync_playwright() as p:
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e))); pg.on('console', lambda m: errs.append(m.text) if m.type == 'error' else None)
     for slug in plan[a:b]:
         errs.clear(); msg = []
-        pg.goto(g['BASE']+g['PATH'][slug]+ '/index.html'); pg.wait_for_selector('#stage', timeout=20000)
+        pg.goto(g['BASE']+g['PATH'][slug]+ '/index.html#kod'); pg.wait_for_selector('#stage', timeout=20000)
         info = pg.evaluate('({n: window.PAGE.steps.length, quiz: (window.PAGE.quiz||[]).length, ask: window.PAGE.steps.findIndex(s => s.ask) + 1, last: window.PAGE.steps[window.PAGE.steps.length-1].quiz === true})')
         if slug.startswith('route-') and not info['quiz']:   # маршруты: только ссылки, теста нет
             if errs: bad += 1; print(slug, '— консоль:', '; '.join(errs[:2]))

@@ -52,6 +52,8 @@ for p in plan['pages']:
         shell = SHELL % {'title': p['title']}
         if os.path.exists(os.path.join(ROOT, path, 'article.js')):   # полный текст разборов: включает режимы «Разбор» и «Тренировка»
             shell = shell.replace('<script src="page.js"></script>', '<script src="page.js"></script>\n<script src="article.js"></script>')
+        if os.path.exists(os.path.join(ROOT, path, 'map.js')):   # вся картина темы: включает вкладку «Схема»
+            shell = shell.replace('<script src="page.js"></script>', '<script src="page.js"></script>\n<script src="map.js"></script>')
         open(os.path.join(ROOT, path, 'index.html'), 'w', encoding='utf-8').write(shell)
     pages.append(e)
 known = {e['path'] for e in pages}
