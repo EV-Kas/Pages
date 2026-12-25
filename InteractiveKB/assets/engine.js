@@ -851,15 +851,27 @@
     }
     /* узел-таблица (дизайн «память»): { kind: "table", x, y, label, cols: [{ id, title, w, info }], rows: [[значения]], rh }
        значение: "!…" — красное, "+…" — зелёное, "" — пусто. Кадр: rows: { узел: [[..]] }, hot: ["узел:строка", "узел:строка:столбец"] */
-    var TB = { idx: 36, lab: 26, head: 26 };
+    var TB = { idx: 36, _: 0, lab: 26, head: 26 };
     function mapPrep(D) {
       if (D._prep) { return; } D._prep = 1;
       D.nodes.forEach(function (n) {
+        if (n.kind === "lanes") {
+          var hh = 22; n.lanes.forEach(function (l) { hh += (l.state ? LN.sh : LN.h) + LN.gap + (l.gapBefore ? 14 : 0); }); n.h = hh + 18; return;
+        }
         if (n.kind !== "table") { return; }
-        n.rh = n.rh || 34; n.w = TB.idx; n.cols.forEach(function (c) { c.x = n.x + n.w; n.w += c.w; });
+        n.rh = n.rh || 34; n.w = (n.iw || TB.idx); n.cols.forEach(function (c) { c.x = n.x + n.w; n.w += c.w; });
         n.h = TB.lab + TB.head + n.rows.length * n.rh;
       });
     }
+    /* узел-дорожки (дизайн «время»): { kind: "lanes", x, y, w, lab, T, lanes: [{ id, title, sub, state }],
+       segs: [{ id, lane, from, to, label, tone: "core|ink|soft|ok|err", info, scene }] }. Кадр: now — положение черты «сейчас». */
+    var LN = { h: 50, sh: 34, gap: 6, tone: { core: ["#e3f2fd", "#1565c0", "#0d47a1"], ink: ["#ffffff", "#5f6b7a", "#1f2933"], soft: ["#f5f7fa", "#b8c2cf", "#52606d"], ok: ["#e8f5e9", "#2e7d32", "#1b5e20"], err: ["#fdecea", "#d32f2f", "#b71c1c"] } };
+    function lanesGeom(n) {
+      var y = n.y + 22, rows = {};
+      n.lanes.forEach(function (l) { var h = l.state ? LN.sh : LN.h; if (l.gapBefore) { y += 14; } rows[l.id] = { y: y, h: h }; y += h + LN.gap; });
+      return { rows: rows, u: (n.w - n.lab) / n.T, x0: n.x + n.lab };
+    }
+    function lanesSeg(n, g, sg) { var r = g.rows[sg.lane]; return { x: g.x0 + sg.from * g.u + 2, y: r.y + 5, w: (sg.to - sg.from) * g.u - 4, h: r.h - 10 }; }
     function mapInScene(x, scene) { var sc = x.scene || ""; return sc === "*" || sc === scene || (sc.indexOf && typeof sc !== "string" && sc.indexOf(scene) >= 0); }
     function mapCell(v) { v = String(v); var bad = v.charAt(0) === "!", good = v.charAt(0) === "+"; return { bad: bad, good: good, txt: bad || good ? v.slice(1) : v }; }
     /* задание на схеме: та же картина без содержимого, ответ — щелчок по части. MAP.tasks = [{ q, ok: [id узлов], why }] */
@@ -883,6 +895,20 @@
       }
       D.nodes.forEach(function (n) {
         if (!mapInScene(n, "")) { return; }
+        if (n.kind === "lanes") {
+          var pg = lanesGeom(n);
+          n.lanes.forEach(function (l) {
+            var r = pg.rows[l.id];
+            kids.push(e("rect", { key: n.id + "b" + l.id, x: pg.x0, y: r.y, width: n.w - n.lab, height: r.h, rx: 4, fill: "#f5f7fa" }));
+            kids.push(e("text", { key: n.id + "t" + l.id, x: n.x, y: r.y + r.h / 2 + 5, className: l.state ? "eng-map-sub" : "eng-map-label" }, l.title));
+          });
+          n.segs.forEach(function (sg) {
+            if (!mapInScene(sg, "")) { return; }
+            var q = lanesSeg(n, pg, sg);
+            kids.push(spot(n.id + ":" + sg.id, q.x, q.y, q.w, q.h, sg.label, e("text", { x: q.x + q.w / 2, y: q.y + q.h / 2 + 5, textAnchor: "middle", className: "eng-map-sub", fill: "#1f2933" }, sg.label), n.id + "s" + sg.id));
+          });
+          return;
+        }
         if (n.kind === "table") {
           kids.push(e("text", { key: n.id + "l", x: n.x, y: n.y + 17, className: "eng-map-label" }, n.label));
           n.cols.forEach(function (c) {
@@ -892,7 +918,7 @@
           n.rows.forEach(function (row, r) {
             var ry = n.y + TB.lab + TB.head + r * n.rh;
             kids.push(spot(n.id + ":" + r, n.x, ry, n.w, n.rh, n.label + ", строка " + r, [
-              e("text", { key: "i", x: n.x + TB.idx / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, r)].concat(
+              e("text", { key: "i", x: n.x + (n.iw || TB.idx) / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, r)].concat(
               n.cols.map(function (c, k) { return e("text", { key: k, x: c.x + c.w / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-chip", fill: "#1f2933" }, mapCell(row[k] === undefined ? "" : row[k]).txt); })), n.id + "r" + r));
           });
           return;
@@ -980,6 +1006,34 @@
       var kids = [];
       D.nodes.forEach(function (n) {
         if (!vis(n)) { return; }
+        if (n.kind === "lanes") {
+          var lg = lanesGeom(n), now = beat && beat.now !== undefined ? beat.now : null, lk = [];
+          n.lanes.forEach(function (l) {
+            var r = lg.rows[l.id];
+            lk.push(e("rect", { key: "b" + l.id, x: lg.x0, y: r.y, width: n.w - n.lab, height: r.h, rx: 4, fill: "#f5f7fa" }));
+            lk.push(e("text", { key: "t" + l.id, x: n.x, y: r.y + (l.sub ? r.h / 2 - 2 : r.h / 2 + 5), className: l.state ? "eng-map-sub" : "eng-map-label" }, l.title));
+            if (l.sub) { lk.push(e("text", { key: "s" + l.id, x: n.x, y: r.y + r.h / 2 + 16, className: "eng-map-sub", style: { fontSize: 13 } }, l.sub)); }
+          });
+          n.segs.forEach(function (sg) {
+            if (!vis(sg)) { return; }
+            var q = lanesSeg(n, lg, sg), tn = LN.tone[sg.tone || "ink"], future = now !== null && sg.from >= now, cur = now !== null && sg.from < now && sg.to >= now;
+            var pk = sel && sel.t === "seg" && sel.id === n.id + ":" + sg.id;
+            lk.push(e("g", { key: "g" + sg.id, id: "map-" + n.id + "-" + sg.id, className: sg.info ? "eng-map-node" : undefined, opacity: future ? 0.22 : 1, tabIndex: sg.info ? 0 : undefined, role: sg.info ? "button" : undefined, "aria-label": sg.label,
+                onClick: sg.info ? function () { setRun(false); setSel({ t: "seg", id: n.id + ":" + sg.id }); } : undefined,
+                onKeyDown: sg.info ? function (ev) { if (ev.key === "Enter") { setSel({ t: "seg", id: n.id + ":" + sg.id }); } } : undefined },
+              e("rect", { x: q.x, y: q.y, width: q.w, height: q.h, rx: 6, fill: tn[0], stroke: tn[1], strokeWidth: pk ? 3 : cur ? 2.4 : 1.3, strokeDasharray: sg.tone === "soft" ? "5 4" : undefined }),
+              e("text", { x: q.x + q.w / 2, y: q.y + q.h / 2 + 5, textAnchor: "middle", className: "eng-map-sub", fill: tn[2], style: { fontWeight: cur ? 600 : 400 } }, sg.label)));
+          });
+          lk.push(e("text", { key: "ax", x: n.x + n.w, y: n.y + n.h - 2, textAnchor: "end", className: "eng-map-sub", style: { fontSize: 13 } }, n.axis || "время →"));
+          if (now !== null) {
+            var nx = lg.x0 + now * lg.u;
+            lk.push(e("g", { key: "now", className: "eng-map-now", style: { transform: "translateX(" + nx + "px)" } },
+              e("line", { x1: 0, x2: 0, y1: n.y + 14, y2: n.y + n.h - 18, stroke: "#1565c0", strokeWidth: 2 }),
+              e("text", { x: 0, y: n.y + 10, textAnchor: "middle", className: "eng-map-sub", fill: "#1565c0", style: { fontWeight: 600, fontSize: 13 } }, "сейчас")));
+          }
+          kids.push(e("g", { key: n.id, id: "map-" + n.id }, lk));
+          return;
+        }
         if (n.kind === "table") {
           var tOn = lit(n.id), tHot = vmode === "fail" && failAt[n.id] && !beat, rows = (beat && beat.rows && beat.rows[n.id]) || n.rows, ty = n.y + TB.lab + TB.head, tk = [];
           tk.push(e("text", { key: "l", x: n.x, y: n.y + 17, className: "eng-map-label" + (n.info ? " eng-map-click" : ""), tabIndex: n.info ? 0 : undefined, role: n.info ? "button" : undefined,
@@ -996,7 +1050,7 @@
             var ry = ty + r * n.rh, rHot = isHot(n.id + ":" + r);
             if (rHot) { tk.push(e("rect", { key: "rh" + r, x: n.x + 1, y: ry + 1, width: n.w - 2, height: n.rh - 2, rx: 5, fill: "#e3f2fd" })); }
             if (r > 0) { tk.push(e("line", { key: "rl" + r, x1: n.x, x2: n.x + n.w, y1: ry, y2: ry, stroke: "#cbd2d9", strokeWidth: 1 })); }
-            tk.push(e("text", { key: "ri" + r, x: n.x + TB.idx / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, n.idx ? n.idx[r] : r));
+            tk.push(e("text", { key: "ri" + r, x: n.x + (n.iw || TB.idx) / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-sub" }, n.idx ? n.idx[r] : r));
             n.cols.forEach(function (c, k) {
               var v = mapCell(row[k] === undefined ? "" : row[k]), cHot = isHot(n.id + ":" + r + ":" + k);
               if (v.bad || v.good || cHot) { tk.push(e("rect", { key: "c" + r + "-" + k + (row[k] || ""), className: "eng-map-item", x: c.x + 3, y: ry + 4, width: c.w - 6, height: n.rh - 8, rx: 5,
@@ -1004,7 +1058,7 @@
               tk.push(e("text", { key: "t" + r + "-" + k, x: c.x + c.w / 2, y: ry + n.rh / 2 + 5, textAnchor: "middle", className: "eng-map-chip", fill: v.bad ? "#b71c1c" : v.good ? "#1b5e20" : "#1f2933" }, v.txt));
             });
           });
-          tk.push(e("line", { key: "vl", x1: n.x + TB.idx, x2: n.x + TB.idx, y1: ty, y2: ty + rows.length * n.rh, stroke: "#cbd2d9", strokeWidth: 1 }));
+          tk.push(e("line", { key: "vl", x1: n.x + (n.iw || TB.idx), x2: n.x + (n.iw || TB.idx), y1: ty, y2: ty + rows.length * n.rh, stroke: "#cbd2d9", strokeWidth: 1 }));
           kids.push(e("g", { key: n.id, id: "map-" + n.id, className: "eng-map-table", opacity: tOn ? 1 : 0.5 }, tk));
           return;
         }
@@ -1052,8 +1106,8 @@
           e("text", { x: 0, y: 5, textAnchor: "middle", className: "eng-map-chip", fill: "#ffffff" }, beat.move.label)));
       }
       (D.fails || []).forEach(function (f) {
-        if (!vis(byId[f.at])) { return; }
-        var n = byId[f.at], fx = n.x + n.w - 6, fy = n.y + (n.kind === "table" ? TB.lab + TB.head : 6), picked = sel && sel.t === "fail" && sel.id === f.id;
+        if (!vis(byId[f.at]) || (f.xy && beat)) { return; }
+        var n = byId[f.at], fx = f.xy ? f.xy[0] : n.x + n.w - 6, fy = f.xy ? f.xy[1] : n.y + (n.kind === "table" ? TB.lab + TB.head : 6), picked = sel && sel.t === "fail" && sel.id === f.id;
         kids.push(e("g", { key: f.id, id: "map-" + f.id, className: "eng-map-fail", tabIndex: 0, role: "button", "aria-label": "Где ломается: " + f.title,
           onClick: function () { setRun(false); setSel({ t: "fail", id: f.id }); }, onKeyDown: function (ev) { if (ev.key === "Enter") { setSel({ t: "fail", id: f.id }); } } },
           e("circle", { cx: fx, cy: fy, r: picked ? 14 : 12, fill: "#d32f2f", stroke: "#ffffff", strokeWidth: 2 }),
@@ -1067,6 +1121,10 @@
       if (sel && sel.t === "col") {
         var cp = sel.id.split(":"), cc = byId[cp[0]].cols.filter(function (c) { return c.id === cp[1]; })[0];
         node = { id: "", label: cc.title, info: cc.info };
+      }
+      if (sel && sel.t === "seg") {
+        var sp = sel.id.split(":"), sgn = byId[sp[0]].segs.filter(function (x) { return x.id === sp[1]; })[0];
+        node = { id: "", label: sgn.label, info: sgn.info };
       }
       var fail = sel && sel.t === "fail" ? (D.fails || []).filter(function (f) { return f.id === sel.id; })[0] : null;
       function paras(list) { return (list || []).map(function (t, i) { return e(M.Typography, { key: i, variant: "body1", sx: { mt: 1, lineHeight: 1.55 } }, rich(t)); }); }
